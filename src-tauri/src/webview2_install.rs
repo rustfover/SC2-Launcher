@@ -354,7 +354,7 @@ fn headless(
 
 fn message_box(text: &str, icon: MESSAGEBOX_STYLE) {
     let text = wide(text);
-    let caption = wide("锈星启动器");
+    let caption = wide("肥鱼启动器");
     // SAFETY: 两个宽字符串在调用期间存活并以 NUL 结尾；父窗口传 None（还没有窗口）。
     unsafe {
         MessageBoxW(
@@ -441,7 +441,7 @@ fn create_window(
 ) -> Result<HWND, String> {
     // 初始文案（STATIC 的文字要用到调用结束，所以先绑成变量）
     let initial = wide(&describe(&Progress::default()).0);
-    let title = wide("锈星启动器 - 正在补全 WebView2 运行环境");
+    let title = wide("肥鱼启动器 - 正在补全 WebView2 运行环境");
 
     unsafe {
         // SAFETY: 建窗口与子控件都在当前线程；宽字符串在本作用域内一直活着。

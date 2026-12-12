@@ -104,11 +104,11 @@ export function TopBar({ preview }: { preview: boolean }) {
     <header className="topbar" data-tauri-drag-region onMouseDown={startWindowDrag}>
       <div className="brand" data-tauri-drag-region>
         <span className="brand__avatar">
-          <img src={MIYIN.chibi} alt="锈星" />
+          <img src={MIYIN.chibi} alt="肥鱼" />
         </span>
         <div className="brand__text">
-          <span className="brand__name">锈星启动器</span>
-          <span className="brand__sub">RustStar</span>
+          <span className="brand__name">肥鱼启动器</span>
+          <span className="brand__sub">Feiyu</span>
         </div>
       </div>
 
@@ -162,7 +162,7 @@ export function TopBar({ preview }: { preview: boolean }) {
         {!app.isDesktop && <span className="tag tag--demo">演示模式</span>}
         {/* 启动器自己的版本：以前这里只显示游戏构建号，很容易被当成启动器版本 */}
         {app.installation.launcherVersion && (
-          <span className="tag tag--app" title="锈星启动器版本">
+          <span className="tag tag--app" title="肥鱼启动器版本">
             v{app.installation.launcherVersion}
           </span>
         )}

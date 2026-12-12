@@ -10,7 +10,7 @@
 
 - **现象**：发布版绿色包在用户机器上双击启动后白屏，WebView2 控制台报 `ERR_CONNECTION_REFUSED`（连接 `http://localhost:5183`）。
 - **根因**：`cargo build --release` 没带 `--features custom-protocol`，Tauri 不把 `ui/dist` 内嵌进二进制，运行时去连 devUrl。
-- **解法**：release 一律 `pnpm -C ui build && cargo build --release -p ruststar-launcher --features custom-protocol`；特征已写进 `src-tauri/Cargo.toml`。
+- **解法**：release 一律 `pnpm -C ui build && cargo build --release -p feiyu-launcher --features custom-protocol`；特征已写进 `src-tauri/Cargo.toml`。
 - **教训**：构建命令必须整条复制使用，凭记忆敲就会漏 feature；dev server 存在与否掩盖了这个错。
 - **日期**：日期不详（AGENTS.md §5/§14.9 注明「这个坑踩过一次」）。
 
@@ -36,7 +36,7 @@
 
 - **现象**：把 zip、CLI、预览图塞进仓库根 `dist/`，或把 `ui/dist`、`target/release/` 与 `dist/` 当成一回事，投放产物不对。
 - **根因**：三处产物路径名字接近：`ui/dist`（Vite 产物，构建时内嵌）、`target/release/`（真正的 exe）、仓库根 `dist/`（本地投放目录，只放单独 exe）。
-- **解法**：`dist/RustStar.exe` 由 `target/release/ruststar-launcher.exe` 改名/复制而来；exe 名不能带空格（带空格会让 msedgewebview2 启动即崩）；CI 发布物由 release.yml 生成，与此无关。
+- **解法**：`dist/肥鱼启动器.exe` 由 `target/release/feiyu-launcher.exe` 改名/复制而来；exe 名不能带空格（带空格会让 msedgewebview2 启动即崩）；CI 发布物由 release.yml 生成，与此无关。
 - **教训**：产物去向写进脚本/文档，不要手工挪文件碰运气。
 - **日期**：日期不详（AGENTS.md §14.9 注明「踩过混淆」）。
 
@@ -159,3 +159,27 @@
 - **解法**：布局只分析一次（`campaign::package::layout`）产出内容根与镜像判定；落点走判定表 `payload_target`，只看内容根相对路径的开头；普通分类目录（`maps/`）仍拍平。
 - **教训**：AGENTS.md 原文称这是「本项目最容易踩的坑」——包结构千奇百怪，判定规则必须挂在真实样本上，每见新形态就补样本。
 - **日期**：日期不详（两个真实样本，AGENTS.md §14.5）。
+
+## 19. 安装记账先于腾位，目录形状不一致撞 `os error 183`
+
+- **现象**：启用与已装目录**同名但结构不同**的战役（如「感染危机」替换旧 `Moar_Terran_Assets.SC2Mod`）必失败，报「当文件已存在时，无法创建该文件（os error 183）」，且已回滚。
+- **根因**：`apply_scoped_with` 里步骤顺序颠倒——第 3 步 `record_dirs`（沿包内目录树 `create_dir_all`）跑在第 4 步「把旧内容挪进备份区」**之前**。旧目录还占着位时，包里是子目录的位置可能被旧结构里的一个文件挡住，`create_dir_all` 撞 `ERROR_ALREADY_EXISTS`。
+- **解法**：调换顺序——先挪旧内容进备份区腾位，再 `record_dirs` 建目录、记账（这也让「由我们新建的目录」账目更准确：挪走后建出来的才全是我们的）。
+- **教训**：铺盘类逻辑的步骤顺序就是正确性本身——「腾位 → 建目录 → 拷贝 → 记账」不能乱；同路径不同结构的替换场景要专门建测试样本。
+- **日期**：2026-12-13。
+
+## 20. 回滚错误覆盖原始错误 + 命令层错误不落盘，排查全靠猜
+
+- **现象**：上条的 183 反复复现了四次才定位——每次 toast 和日志都只有裸的「os error 183」，看不出是哪个文件、哪一步。
+- **根因**：两层缺陷叠加：① `apply_scoped_with` 铺盘失败后 `restore_backup(...)?` 直接 `?` 返回，回滚自己的错误把铺盘的原始错误**覆盖**掉；② `activate_variant` 命令层 `.map_err(decision_error)` 只把错误转字符串发给前端，**从不写日志**。
+- **解法**：① 回滚失败时把原始错误作为主体、回滚问题以「回滚失败（原始错误：…）」附加呈现；② 命令层错误统一 `tracing::error!` 落盘（slot/variant/error 三字段）；③ 给铺盘链路每个失败点（解析落点/记账/备份/铺盘/保存账目）用 `relabel` 包装上目标路径与阶段。
+- **教训**：失败路径的日志是排障的生命线——错误在穿过包装层时**上下文只能加不能丢**；「裸 OS 文案 + 无日志」的组合会让一个五分钟的 bug 烧掉两个小时。
+- **日期**：2026-12-13。
+
+## 21. 换图标后资源管理器仍显示旧图标
+
+- **现象**：`icon.ico` 已重新生成、exe 已重新编译，资源管理器/任务栏仍显示旧图标。
+- **根因**：Windows 资源管理器对 exe 图标有持久缓存（按路径），同路径覆盖编译不刷新。
+- **解法**：改名 exe（顺带产品需要）让新路径自动失效缓存；或重启 explorer / 清 IconCache。
+- **教训**：验证图标改动时别被缓存骗了——文件时间戳和 exe 资源才是真相。
+- **日期**：2026-12-13。

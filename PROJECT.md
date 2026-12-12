@@ -49,9 +49,14 @@ docs/                # 分册文档（索引：docs/00-目录.md）；pitfalls.m
 - **更新源已切到本 fork**：`crates/ruststar-core/src/update/check.rs` 的 `REPO` 常量 → `rustfover/SC2-Launcher`（commit `4c635b5`）。此后发版 = 推 tag → release.yml 自动打包发布，用户端即可收到更新。
 - UI 侧仍有若干链接指向老仓库（见待办 T2），不影响更新逻辑（更新只走 `REPO` 常量）。
 - **换皮·深度档进行中**（2026-12，docs 层已同步；代码层随集成验收 S7/C14 确认）：crate 改名 →
-  `ruststar-core` / `ruststar-cli` / `ruststar-launcher`；数据目录改名 → `ruststar_data`
+  `ruststar-core` / `ruststar-cli`；数据目录改名 → `ruststar_data`
   （**必须带启动时旧目录自动迁移 + 失败回滚**）；应用标识符 → `io.github.rustfover.ruststar`；
-  打包 exe → `RustStar.exe`，导出子目录 → `RustStar/`。
+  导出子目录 → `RustStar/`。
+- **显示层改名「肥鱼启动器」（2026-12-13）**：换皮验收时用户定版——看板娘图全换鲸鱼娘
+  （源图 22 张选 4 张，`ui/public/miyin/` 同名覆盖）、窗口标题/顶栏文案/托盘改「肥鱼启动器」、
+  exe 包名改 `feiyu-launcher`（发布产物「肥鱼启动器.exe」，见 release.yml）。
+  **内部技术名不动**：crate 仍 ruststar-core/cli、数据目录仍 `ruststar_data`、identifier 仍
+  `io.github.rustfover.ruststar`、「锈星格式/锈星包」等格式语义名保留。
 
 ## 6. 待办
 
@@ -61,7 +66,7 @@ docs/                # 分册文档（索引：docs/00-目录.md）；pitfalls.m
 | T2 | ✅ | **老仓库链接清理**：`UpdatePanel.tsx:95` 兜底 URL、`startup-announcements.json`、`useShellEffects.ts:132`、根 `Cargo.toml` repository 字段、`docs/metadata.md:27`（release-notes 历史文件**不改**，留档案） |
 | T3 | ✅ | **换皮·深度档**：crate 改名（ruststar-core/ruststar-cli）、数据目录改名（`ruststar_data`，**带启动时旧目录自动迁移 + 失败回滚**）、导出子目录 `RustStar/`、标识符 `io.github.rustfover.ruststar` |
 | T4 | ⏳ | docs 根目录散文件（analysis-\*、review/、design/ 等 ~18 个）超开发规范 §17.1「散文件 ≤5」上限，发版前合并归档 |
-| T5 | ⏳ | 前端图片显示人工确认 —— 随集成验收（S7/C14）确认后置 ✅ |
+| T5 | ✅ | 前端图片人工确认 —— 鲸鱼娘 4 张已替换（2026-12-13），源图归档 `docs/design/brand/`，候选集在 `D:\Desktop\肥鱼\`（22 张，未入库） |
 | T6 | ⏳ | 内部 env 命名债务清理：`MIYIN_TEMP`、`miyin-tray` 等兼容语义保留的内部标识符，低优先级，择机统一改名 |
 
 ## 7. 重要设计决策表

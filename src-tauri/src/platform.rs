@@ -166,7 +166,7 @@ pub(crate) fn focus_existing_window() -> bool {
 
     // SAFETY: 窗口标题是静态 NUL 结尾字符串；拿到的 HWND 只用来显示 / 置前。
     unsafe {
-        let Ok(window) = FindWindowW(None, w!("锈星启动器")) else {
+        let Ok(window) = FindWindowW(None, w!("肥鱼启动器")) else {
             return false;
         };
         let _ = ShowWindow(window, SW_RESTORE);
@@ -186,7 +186,7 @@ pub(crate) fn focus_existing_window() -> bool {
 pub(crate) fn notify_already_running() {
     rfd::MessageDialog::new()
         .set_level(rfd::MessageLevel::Info)
-        .set_title("锈星启动器")
+        .set_title("肥鱼启动器")
         .set_description("启动器已在运行。\n\n若未看到其窗口，请在任务栏中查找。")
         .set_buttons(rfd::MessageButtons::Ok)
         .show();
@@ -367,7 +367,7 @@ pub(crate) fn fatal_dialog(text: &str) {
     use windows::core::HSTRING;
 
     let text = HSTRING::from(text);
-    let caption = HSTRING::from("锈星启动器");
+    let caption = HSTRING::from("肥鱼启动器");
     // SAFETY: 纯 Win32 调用，窗口句柄为空；失败也不影响调用方的退出流程。
     unsafe {
         let _ = MessageBoxW(None, &text, &caption, MB_OK | MB_ICONERROR);
@@ -413,7 +413,7 @@ pub(crate) fn install_crash_hook() {
         }
         rfd::MessageDialog::new()
             .set_level(rfd::MessageLevel::Error)
-            .set_title("锈星启动器发生错误")
+            .set_title("肥鱼启动器发生错误")
             .set_description(format!(
                 "启动器遇到未处理的错误。详细信息已写入数据目录 logs 下的 {CRASH_LOG}\
                  （数据目录不可写时写入程序目录）；\n\

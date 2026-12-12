@@ -65,7 +65,7 @@ jobs:
       - name: 构建 release
         # release 必须带 custom-protocol，否则不会把 ui/dist 内嵌进二进制
         run: |
-          cargo build --release -p ruststar-launcher --features custom-protocol
+          cargo build --release -p feiyu-launcher --features custom-protocol
           # CLI 给别的工具链用，一起发出去
           cargo build --release -p ruststar-cli
 
@@ -76,13 +76,13 @@ jobs:
           if (-not $version) { $version = '0.0.0-dev' }
           $stage = "RustStar_x64_$version"
           New-Item -ItemType Directory -Path $stage -Force | Out-Null
-          # 产出的二进制叫 ruststar-launcher.exe（crate 名，见根 Cargo.toml）；发给用户时改成人看的名字。
+          # 产出的二进制叫 feiyu-launcher.exe（crate 名，见 src-tauri/Cargo.toml）；发给用户时改成人看的名字。
           # **名字里不能有空格**：wry 会把 exe 名传给 WebView2（--webview-exe-name），
           # 带空格的 exe 名会让 msedgewebview2 启动即崩（白屏/闪退），实测 a12 与当前版本都如此。
-          Copy-Item 'target/release/ruststar-launcher.exe' "$stage/RustStar.exe"
-          if (-not (Test-Path "$stage/RustStar.exe")) { throw '启动器没拷进 staging，拒绝出包' }
+          Copy-Item 'target/release/feiyu-launcher.exe' "$stage/肥鱼启动器.exe"
+          if (-not (Test-Path "$stage/肥鱼启动器.exe")) { throw '启动器没拷进 staging，拒绝出包' }
           Copy-Item 'docs/metadata.md' "$stage/"
-          Compress-Archive -LiteralPath "$stage/RustStar.exe", "$stage/metadata.md" -DestinationPath "$stage.zip" -Force
+          Compress-Archive -LiteralPath "$stage/肥鱼启动器.exe", "$stage/metadata.md" -DestinationPath "$stage.zip" -Force
           # CLI 单独打一个包 —— 只有开发者用，别塞进普通用户下载的主包
           $cli = "ruststar-cli-$version"
           New-Item -ItemType Directory -Path $cli -Force | Out-Null
@@ -108,8 +108,8 @@ jobs:
           $exe = 'RustStar_x64_*.zip'
           if (-not (Test-Path $exe)) { throw '冒烟失败：找不到绿色版 zip 产物' }
           Expand-Archive -Path $exe -DestinationPath smoke-test -Force
-          $smokeExe = Join-Path 'smoke-test' 'RustStar.exe'
-          if (-not (Test-Path $smokeExe)) { throw '冒烟失败：zip 里没有 RustStar.exe' }
+          $smokeExe = Join-Path 'smoke-test' '肥鱼启动器.exe'
+          if (-not (Test-Path $smokeExe)) { throw '冒烟失败：zip 里没有启动器 exe' }
           $proc = Start-Process -FilePath $smokeExe -PassThru
           Start-Sleep -Seconds 10
           # HasExited 在等待期间可能被再次触发，稳妥起见按 Id 查进程是否仍在

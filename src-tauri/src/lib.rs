@@ -1,4 +1,4 @@
-//! 锈星启动器 Tauri 后端。
+//! 肥鱼启动器 Tauri 后端。
 //!
 //! 这一层**只做三件事**：持有配置与状态、把命令转发给 `ruststar-core`、
 //! 把领域错误转成可以展示的字符串。所有业务规则都在 `ruststar-core` 里
@@ -468,7 +468,7 @@ fn resolve_installation() -> Option<Installation> {
         else {
             rfd::MessageDialog::new()
                 .set_level(rfd::MessageLevel::Warning)
-                .set_title("锈星启动器")
+                .set_title("肥鱼启动器")
                 .set_description(concat!(
                     "未指定《星际争霸 II》的安装目录。\n\n",
                     "启动器将战役库放在游戏安装目录的同级目录中；",
@@ -585,7 +585,7 @@ pub fn run() {
     //（按日滚动，旧文件保留 LOG_RETENTION_DAYS 天，见 [`logging`]）。
     let _log_guard = logging::init(&paths.logs);
     tracing::info!(
-        "锈星启动器启动：数据根 {}（日志按日滚动，保留 {} 天）",
+        "肥鱼启动器启动：数据根 {}（日志按日滚动，保留 {} 天）",
         paths.root.display(),
         logging::LOG_RETENTION_DAYS
     );
@@ -917,7 +917,7 @@ pub fn run() {
         // 起不来时不能「窗口没了、进程还在」：弹原生框说清原因，然后退出。
         Err(error) => {
             let text = format!(
-                "锈星启动器启动失败：{error}\n\n常见原因：\n\
+                "肥鱼启动器启动失败：{error}\n\n常见原因：\n\
                  1. 启动器放在受限制的目录（例如被安全软件保护的项目目录），WebView2 建不了缓存；\n\
                     请解压到普通文件夹（桌面、Games 目录等）再试。\n\
                  2. 缺少 WebView2 运行时 —— 正常情况下启动器会自动安装，装完重开即可。\n\n\
@@ -989,7 +989,7 @@ fn setup_tray(app: &tauri::AppHandle) -> tauri::Result<()> {
     let menu = Menu::with_items(app, &[&show, &quit])?;
 
     let mut builder = TrayIconBuilder::with_id("miyin-tray")
-        .tooltip("锈星启动器")
+        .tooltip("肥鱼启动器")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id().as_ref() {

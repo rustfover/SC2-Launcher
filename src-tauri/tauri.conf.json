@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "RustStar",
+  "productName": "肥鱼启动器",
   "version": "1.0.0",
   "identifier": "io.github.rustfover.ruststar",
   "build": {
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "锈星启动器",
+        "title": "肥鱼启动器",
         "width": 1200,
         "height": 780,
         "minWidth": 960,

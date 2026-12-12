@@ -104,14 +104,14 @@ jobs:
 
       - name: release 构建
         # 少了 custom-protocol 就不会内嵌前端，启动后一片 ERR_CONNECTION_REFUSED
-        run: cargo build --release -p ruststar-launcher --features custom-protocol
+        run: cargo build --release -p feiyu-launcher --features custom-protocol
 
       - name: 确认前端真的被内嵌了
         shell: pwsh
         run: |
           # 普通 cargo build 产出的名字取自 [package] name；
           # tauri.conf.json 的 productName 只影响 tauri build 的打包阶段
-          $exe = 'target/release/ruststar-launcher.exe'
+          $exe = 'target/release/feiyu-launcher.exe'
           if (-not (Test-Path $exe)) { throw "没找到 $exe" }
           $size = (Get-Item $exe).Length / 1MB
           Write-Host "产物大小: $([math]::Round($size, 2)) MB"

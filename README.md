@@ -39,7 +39,7 @@
 ## 快速开始
 
 从 [Releases](https://github.com/rustfover/SC2-Launcher/releases) 下载
-`RustStar-<版本>-win64.zip`，解压到普通文件夹后双击 `RustStar.exe`。
+`肥鱼启动器-<版本>-win64.zip`，解压到普通文件夹后双击 `肥鱼启动器.exe`。
 
 - **免安装**，绿色版压缩包包含启动器和 [metadata 编写约定](docs/metadata.md)。战役库默认位于星际争霸 II 安装目录同级的 `ruststar_data/`。
 - 首次启动会自动从注册表找星际争霸 II；找不到就在「设置」里手动指定游戏根目录。
@@ -54,15 +54,15 @@ pnpm -C ui install
 pnpm -C ui build
 
 # 桌面版（release 必须带 custom-protocol，否则不会内嵌前端）
-cargo build --release -p ruststar-launcher --features custom-protocol
-# 产物：target/release/RustStar.exe
+cargo build --release -p feiyu-launcher --features custom-protocol
+# 产物：target/release/feiyu-launcher.exe
 ```
 
 调试运行需要先起 dev server（debug 版连 `http://localhost:5183`）：
 
 ```bash
 pnpm -C ui dev            # 另开一个终端
-cargo run -p ruststar-launcher
+cargo run -p feiyu-launcher
 ```
 
 只跑前端（浏览器演示模式，自带示例数据，不需要桌面壳）：

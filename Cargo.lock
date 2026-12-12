@@ -937,6 +937,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "feiyu-launcher"
+version = "1.0.0"
+dependencies = [
+ "filetime",
+ "rfd",
+ "ruststar-core",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tempfile",
+ "tracing",
+ "tracing-appender",
+ "tracing-subscriber",
+ "webview2-com",
+ "windows",
+ "winreg",
+]
+
+[[package]]
 name = "field-offset"
 version = "0.3.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3055,26 +3075,6 @@ dependencies = [
  "windows",
  "winreg",
  "zip",
-]
-
-[[package]]
-name = "ruststar-launcher"
-version = "1.0.0"
-dependencies = [
- "filetime",
- "rfd",
- "ruststar-core",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tempfile",
- "tracing",
- "tracing-appender",
- "tracing-subscriber",
- "webview2-com",
- "windows",
- "winreg",
 ]
 
 [[package]]
