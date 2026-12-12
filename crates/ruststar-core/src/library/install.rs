@@ -653,7 +653,8 @@ impl Manifest {
                 stage: crate::progress::Stage::InstallToGame,
                 note: None,
             });
-            let target = resolve(installation, &item.target)?;
+            let target = resolve(installation, &item.target)
+                .map_err(|error| relabel(error, &format!("解析落点 {}", item.target)))?;
 
             // 2) 目标被**别人**占着：先撤别人的（连同它的账），并如实提示
             if let Some(other) = self.owner_of(&item.target).cloned()
@@ -673,18 +674,27 @@ impl Manifest {
                 ));
             }
 
-            // 3) 记下这次要新建的目录 —— 撤装时靠它把空文件夹一起收掉
-            self.record_dirs(installation, item)?;
-
-            // 4) 目标已存在（多半是原版文件，或用户自己放的）：先挪进备份区
+            // 3) 目标已存在（多半是原版文件，或用户自己放的）：先挪进备份区。
+            //    **必须先于目录记账** —— 旧内容占位时，包内目录树与旧结构形状
+            //    不一致（包里是子目录的位置，旧结构里是文件），record_dirs 的
+            //    create_dir_all 会撞 ERROR_ALREADY_EXISTS（os 183）。先腾位。
             let backup = if target.exists() {
                 let relative = format!("{}/{}", plan.owner.key(), item.target);
                 let backup = safety::ensure_within(
                     &Self::backup_root(data),
                     &Self::backup_root(data).join(&relative),
-                )?;
+                )
+                .map_err(|error| relabel(error, &format!("校验备份路径 {}", relative)))?;
                 if let Some(parent) = backup.parent() {
-                    std::fs::create_dir_all(parent)?;
+                    std::fs::create_dir_all(parent).map_err(|error| {
+                        Error::from(std::io::Error::new(
+                            error.kind(),
+                            format!(
+                                "准备备份目录 {}：{error}",
+                                backup.parent().unwrap_or(&backup).display()
+                            ),
+                        ))
+                    })?;
                 }
                 if backup.exists() {
                     let _ = std::fs::remove_dir_all(&backup);
@@ -699,11 +709,23 @@ impl Manifest {
                         }
                         return Err(as_busy(error, &target));
                     }
-                    Err(error) => return Err(error),
+                    Err(error) => {
+                        // 带上目标路径与操作阶段：光有 OS 文案没法排查
+                        return Err(relabel(error, &format!(
+                            "备份原文件 {} → {}",
+                            target.display(),
+                            backup.display(),
+                        )));
+                    }
                 }
             } else {
                 None
             };
+
+            // 4) 记下这次要新建的目录 —— 撤装时靠它把空文件夹一起收掉。
+            //    此刻旧内容已让位，包内的目录树可以畅快建出来。
+            self.record_dirs(installation, item)
+                .map_err(|error| relabel(error, &format!("记账目录 {}", item.target)))?;
 
             // 5) **先记账再落地**：官方文件已经从原位挪走，这一步万一失败，
             //    账上必须留着备份路径 —— 否则它就永远躺在备份区没人认领
@@ -713,13 +735,29 @@ impl Manifest {
                 backup: backup.clone(),
                 source: Some(source_key(data, &item.source)),
             });
-            self.save(data)?;
+            self.save(data).map_err(|error| {
+                relabel(error, &format!("保存安装账目 {}", Self::path(data).display()))
+            })?;
 
             // 6) 铺进去；失败就把备份还回去、把这条账撤掉
             if let Err(error) = copy_entry(&item.source, &target) {
+                let error = relabel(error, &format!(
+                    "铺盘 {} ← {}",
+                    target.display(),
+                    item.source.display(),
+                ));
                 self.files
                     .retain(|entry| !(entry.owner == plan.owner && entry.target == item.target));
-                restore_backup(data, &target, backup.as_deref())?;
+                // 回滚失败**不能覆盖**铺盘的原始错误 —— 那才是根因
+                // （还原时目标位置可能已被半套铺盘内容占成目录，rename 撞
+                // ERROR_ALREADY_EXISTS，报出来的 183 会把真凶藏住）。
+                let error = match restore_backup(data, &target, backup.as_deref()) {
+                    Ok(()) => error,
+                    Err(again) => relabel(
+                        again,
+                        &format!("回滚失败（原始错误：{error}）"),
+                    ),
+                };
                 self.save(data)?;
                 return Err(error);
             }
@@ -898,5 +936,17 @@ impl Manifest {
         }
 
         Ok(warnings)
+    }
+}
+
+/// 给 IO 错误的展示文本加上「在干什么」的上下文，`kind` 原样保留
+/// （上游的占用 / 权限判断都靠它）。非 IO 变体原样返回。
+fn relabel(error: Error, context: &str) -> Error {
+    match error {
+        Error::Io(inner) => Error::from(std::io::Error::new(
+            inner.kind(),
+            format!("{context}：{inner}"),
+        )),
+        other => other,
     }
 }

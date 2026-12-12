@@ -265,7 +265,11 @@ pub(crate) fn activate_variant(
         variant_id.as_deref(),
         &mut AskOnBusy,
     )
-    .map_err(decision_error)
+    .map_err(|error| {
+        // 启用失败必须落盘：光靠 toast 用户截不全，事后也没法排查。
+        tracing::error!(slot = %slot, variant = ?variant_id, "启用战役失败：{error}");
+        decision_error(error)
+    })
 }
 
 /// 停用**全部**战役：撤掉启动器写进游戏目录的所有战役文件，索引与存档组回原版。
