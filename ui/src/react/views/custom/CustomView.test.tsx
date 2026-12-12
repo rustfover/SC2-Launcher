@@ -183,7 +183,7 @@ describe("自制战役页的卡片接线", () => {
       lastPick?.("export");
     });
     expect(document.body.textContent).toContain("导出「SCMR8.0」");
-    expect(document.body.textContent).toContain("弥音包格式");
+    expect(document.body.textContent).toContain("锈星包格式");
   });
 
   it("卡片的右键真的会弹菜单，菜单里的删除也走确认框", async () => {

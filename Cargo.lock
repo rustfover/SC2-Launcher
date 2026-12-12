@@ -2075,57 +2075,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "miyin-cli"
-version = "1.0.1"
-dependencies = [
- "miyin-core",
- "serde",
- "serde_json",
- "tempfile",
- "zip",
-]
-
-[[package]]
-name = "miyin-core"
-version = "1.0.1"
-dependencies = [
- "dirs 7.0.0",
- "encoding_rs",
- "flate2",
- "ignore",
- "reqwest 0.12.28",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tempfile",
- "thiserror 2.0.21",
- "walkdir",
- "windows",
- "winreg",
- "zip",
-]
-
-[[package]]
-name = "miyin-launcher"
-version = "1.0.1"
-dependencies = [
- "filetime",
- "miyin-core",
- "rfd",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tempfile",
- "tracing",
- "tracing-appender",
- "tracing-subscriber",
- "webview2-com",
- "windows",
- "winreg",
-]
-
-[[package]]
 name = "muda"
 version = "0.19.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3075,6 +3024,57 @@ dependencies = [
  "ring",
  "rustls-pki-types",
  "untrusted",
+]
+
+[[package]]
+name = "ruststar-cli"
+version = "1.0.0"
+dependencies = [
+ "ruststar-core",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "zip",
+]
+
+[[package]]
+name = "ruststar-core"
+version = "1.0.0"
+dependencies = [
+ "dirs 7.0.0",
+ "encoding_rs",
+ "flate2",
+ "ignore",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "thiserror 2.0.21",
+ "walkdir",
+ "windows",
+ "winreg",
+ "zip",
+]
+
+[[package]]
+name = "ruststar-launcher"
+version = "1.0.0"
+dependencies = [
+ "filetime",
+ "rfd",
+ "ruststar-core",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tempfile",
+ "tracing",
+ "tracing-appender",
+ "tracing-subscriber",
+ "webview2-com",
+ "windows",
+ "winreg",
 ]
 
 [[package]]

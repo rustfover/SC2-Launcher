@@ -1,4 +1,4 @@
-# AGENTS.md — 弥音启动器 (MiYin Launcher)
+# AGENTS.md — 锈星启动器 (RustStar Launcher)
 
 > 本文件是本仓库的**项目约定**，面向 AI 编码代理与人类协作者。
 > **动手改代码前请先完整阅读本文档**；文档与代码冲突时，以代码为准并顺手修正文档。

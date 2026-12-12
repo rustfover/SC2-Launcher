@@ -1,6 +1,6 @@
 //! 管理员助手中的增量补丁操作。此处沿用助手的来源路径白名单。
 
-use miyin_core::library::incremental_patch as patch;
+use ruststar_core::library::incremental_patch as patch;
 use serde_json::Value;
 
 use super::{Context, source, text};

@@ -6,12 +6,12 @@
 | --- | --- |
 | 内嵌文件 | `7z.exe`、`7z.dll`、`License.txt`、`readme.txt` |
 | 位置 | `src-tauri/assets/7zip/`（构建时 `include_bytes!` 进 exe） |
-| 运行位置 | `<数据根>/tools/7zip-2409-cli/`，依次回退到 `%LOCALAPPDATA%`、`%TEMP%` 下的 `net.miyin.launcher/tools/7zip-2409-cli/` |
+| 运行位置 | `<数据根>/tools/7zip-2409-cli/`，依次回退到 `%LOCALAPPDATA%`、`%TEMP%` 下的 `io.github.rustfover.ruststar/tools/7zip-2409-cli/` |
 | 上游 | https://www.7-zip.org/ |
 | 版本依据 | `7z.exe` 和 `7z.dll` 的 PE 版本资源为 24.09，`7z i` 同样报告 24.09。随附 `readme.txt` 标注为 24.08。 |
 | 许可证 | LGPL-2.1+（`src-tauri/assets/7zip/License.txt` 随包附带） |
 
-`miyin-core::archive` 通过启动流程注册的 `7z.exe` 在后台读取、解压和创建归档。
+`ruststar-core::archive` 通过启动流程注册的 `7z.exe` 在后台读取、解压和创建归档。
 设置页「可选工具」提供 CLI 的诊断与修复。
 
 旧版通过 `SetParent` 托管原厂 `7zFM.exe`。在该界面应用文件关联变更时，原厂代码会用自身目录

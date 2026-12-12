@@ -129,7 +129,7 @@ export function useShellEffects(): { dragging: boolean } {
         (id) => {
           if (id === "refresh") void latest.current.installation.bootstrap();
           if (id === "settings") latest.current.nav.setView("settings");
-          if (id === "repo") void api.openUrl("https://github.com/SuperQuail/SC2Miyin-Launcher");
+          if (id === "repo") void api.openUrl("https://github.com/rustfover/SC2-Launcher");
         },
       );
     };

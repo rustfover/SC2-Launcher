@@ -133,7 +133,7 @@ export function CampaignsView(host: CampaignsHost) {
                   type="button"
                   title="在 GitHub 上为 NeoBot 加星标"
                   onClick={() => {
-                    void api.openUrl("https://github.com/SuperQuail/NeoBot/").catch((error) => {
+                    void api.openUrl("https://github.com/rustfover/NeoBot/").catch((error) => {
                       host.notify("error", errorText(error));
                     });
                   }}

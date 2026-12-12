@@ -31,7 +31,7 @@ describe("Release 正文的净化", () => {
   });
 
   it("只有 http/https 的链接交给系统浏览器", () => {
-    expect(isSafeExternalUrl("https://github.com/SuperQuail/SC2Miyin-Launcher")).toBe(true);
+    expect(isSafeExternalUrl("https://github.com/rustfover/SC2-Launcher")).toBe(true);
     expect(isSafeExternalUrl("http://example.com")).toBe(true);
     expect(isSafeExternalUrl("javascript:alert(1)")).toBe(false);
     expect(isSafeExternalUrl("file:///C:/Windows")).toBe(false);

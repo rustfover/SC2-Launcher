@@ -58,7 +58,7 @@ export function CompanionLauncher({
   if (cover && companion && hasCompanionPanel(companion)) {
     const title = inactiveHint ?? panelIssue;
     if (primary !== "web") {
-      items.push({ action: "web", label: "在弥音中打开 Web 控制面板", disabled: !active, title });
+      items.push({ action: "web", label: "在锈星中打开 Web 控制面板", disabled: !active, title });
     }
     if (onCompanionBrowser) {
       items.push({ action: "browser", label: "在浏览器中打开", disabled: !active, title });
@@ -66,7 +66,7 @@ export function CompanionLauncher({
   }
   if (cover && companion?.exe) {
     if (primary !== "native") {
-      items.push({ action: "native", label: "在弥音中打开原生启动器", disabled: !active, title: inactiveHint });
+      items.push({ action: "native", label: "在锈星中打开原生启动器", disabled: !active, title: inactiveHint });
     }
     items.push({ action: "spawn", label: "作为独立进程打开", disabled: !active, title: inactiveHint });
     items.push({ action: "stop-native", label: "结束启动器子进程" });

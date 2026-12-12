@@ -4,7 +4,7 @@
 
 use std::path::PathBuf;
 
-use miyin_core::dev::patch_workspace::{
+use ruststar_core::dev::patch_workspace::{
     self, AggregateManifest, HashMode, PatchManifest, PathEdit, WorkspaceSpec,
 };
 use tauri::{Emitter, State};
@@ -18,10 +18,10 @@ use crate::{AppState, lock_error};
 pub(crate) fn dev_scan(
     extra: Vec<String>,
     state: State<'_, AppState>,
-) -> Result<miyin_core::dev::DevScan, String> {
+) -> Result<ruststar_core::dev::DevScan, String> {
     let guard = state.installation.lock().map_err(lock_error)?;
     let installation = guard.as_ref().ok_or("尚未检测到星际争霸 II 安装目录")?;
-    miyin_core::dev::scan(installation, &extra).map_err(|error| error.to_string())
+    ruststar_core::dev::scan(installation, &extra).map_err(|error| error.to_string())
 }
 
 /// 开发者页：选一个自定义目录（可以是游戏目录外面的）。
@@ -37,10 +37,10 @@ pub(crate) fn dev_pick_directory() -> Option<String> {
 #[tauri::command(async)]
 pub(crate) fn list_installed_campaigns(
     state: State<'_, AppState>,
-) -> Result<Vec<miyin_core::campaign::collect::InstalledCampaign>, String> {
+) -> Result<Vec<ruststar_core::campaign::collect::InstalledCampaign>, String> {
     let guard = state.installation.lock().map_err(lock_error)?;
     let installation = guard.as_ref().ok_or("尚未检测到星际争霸 II 安装目录")?;
-    miyin_core::campaign::collect::installed_campaigns(installation)
+    ruststar_core::campaign::collect::installed_campaigns(installation)
         .map_err(|error| error.to_string())
 }
 
@@ -73,12 +73,12 @@ pub(crate) fn dev_pick_doc(kind: String) -> Option<String> {
 #[tauri::command(async)]
 pub(crate) fn dev_export(
     dest: String,
-    meta: miyin_core::dev::export::PackageMeta,
-    files: Vec<miyin_core::dev::export::ExportFile>,
+    meta: ruststar_core::dev::export::PackageMeta,
+    files: Vec<ruststar_core::dev::export::ExportFile>,
     window: tauri::Window,
-) -> Result<miyin_core::dev::export::ExportReport, String> {
+) -> Result<ruststar_core::dev::export::ExportReport, String> {
     // 打包大包要几十秒，界面得看得见进度 —— 每写完一个文件报一次
-    miyin_core::dev::export::export(std::path::Path::new(&dest), &meta, &files, |done, total| {
+    ruststar_core::dev::export::export(std::path::Path::new(&dest), &meta, &files, |done, total| {
         let _ = window.emit("dev://export", ExportProgress { done, total });
     })
     .map_err(|error| error.to_string())
@@ -96,8 +96,8 @@ pub(crate) struct ExportProgress {
 pub(crate) fn dev_history(
     pkg: String,
     state: State<'_, AppState>,
-) -> Result<Vec<miyin_core::dev::history::Commit>, String> {
-    miyin_core::dev::history::log(state.library.root(), &pkg).map_err(|error| error.to_string())
+) -> Result<Vec<ruststar_core::dev::history::Commit>, String> {
+    ruststar_core::dev::history::log(state.library.root(), &pkg).map_err(|error| error.to_string())
 }
 
 /// 开发者页：删掉一条提交记录（只删记录，不动文件）。
@@ -106,8 +106,8 @@ pub(crate) fn dev_forget_commit(
     pkg: String,
     id: u32,
     state: State<'_, AppState>,
-) -> Result<Vec<miyin_core::dev::history::Commit>, String> {
-    miyin_core::dev::history::forget(state.library.root(), &pkg, id)
+) -> Result<Vec<ruststar_core::dev::history::Commit>, String> {
+    ruststar_core::dev::history::forget(state.library.root(), &pkg, id)
         .map_err(|error| error.to_string())
 }
 
@@ -127,14 +127,14 @@ pub(crate) fn dev_commit(
     message: String,
     label: Option<String>,
     files: Vec<CommitFile>,
-    meta: Option<miyin_core::dev::export::PackageMeta>,
+    meta: Option<ruststar_core::dev::export::PackageMeta>,
     state: State<'_, AppState>,
-) -> Result<miyin_core::dev::history::Commit, String> {
+) -> Result<ruststar_core::dev::history::Commit, String> {
     let pairs: Vec<(String, std::path::PathBuf)> = files
         .into_iter()
         .map(|file| (file.path, std::path::PathBuf::from(file.abs)))
         .collect();
-    miyin_core::dev::history::commit(
+    ruststar_core::dev::history::commit(
         state.library.root(),
         &pkg,
         &message,
@@ -152,20 +152,20 @@ pub(crate) fn dev_diff(
     from: u32,
     to: u32,
     state: State<'_, AppState>,
-) -> Result<miyin_core::dev::history::Diff, String> {
+) -> Result<ruststar_core::dev::history::Diff, String> {
     let history =
-        miyin_core::dev::history::log(state.library.root(), &pkg).map_err(|e| e.to_string())?;
+        ruststar_core::dev::history::log(state.library.root(), &pkg).map_err(|e| e.to_string())?;
     let find = |id: u32| history.iter().find(|item| item.id == id).cloned();
     match (find(from), find(to)) {
-        (Some(old), Some(new)) => Ok(miyin_core::dev::history::diff(&old, &new)),
+        (Some(old), Some(new)) => Ok(ruststar_core::dev::history::diff(&old, &new)),
         _ => Err("未找到这两个版本".to_string()),
     }
 }
 
 /// 开发者页：只读预览一个文件（文本 / 图片 / 二进制）。
 #[tauri::command(async)]
-pub(crate) fn dev_read_file(path: String) -> Result<miyin_core::dev::FilePreview, String> {
-    miyin_core::dev::read_preview(std::path::Path::new(&path)).map_err(|error| error.to_string())
+pub(crate) fn dev_read_file(path: String) -> Result<ruststar_core::dev::FilePreview, String> {
+    ruststar_core::dev::read_preview(std::path::Path::new(&path)).map_err(|error| error.to_string())
 }
 
 /// 开发者页：取消正在进行的导出（导出会尽早停下）。

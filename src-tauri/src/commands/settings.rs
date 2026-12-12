@@ -2,12 +2,12 @@
 //!
 //! 命令名与参数名是 IPC 契约（前端 `ui/src/api/`），不要改。
 
-use miyin_core::sc2::{DiscoverySource, Installation};
-use miyin_core::tools::{self, ToolRelease, ToolStatus};
-use miyin_core::update::Reporter;
-use miyin_core::update::apply::Staged;
-use miyin_core::update::check::UpdateCheck;
-use miyin_core::update::net::NetworkSettings;
+use ruststar_core::sc2::{DiscoverySource, Installation};
+use ruststar_core::tools::{self, ToolRelease, ToolStatus};
+use ruststar_core::update::Reporter;
+use ruststar_core::update::apply::Staged;
+use ruststar_core::update::check::UpdateCheck;
+use ruststar_core::update::net::NetworkSettings;
 use tauri::{Emitter, State};
 
 use crate::platform::open_in_browser;
@@ -47,7 +47,7 @@ pub(crate) fn detect_installation(
             *state.installation.lock().map_err(lock_error)? = Some(installation.clone());
             Ok(Some(installation))
         }
-        Err(miyin_core::Error::InstallationNotFound) => Ok(None),
+        Err(ruststar_core::Error::InstallationNotFound) => Ok(None),
         Err(error) => Err(error.to_string()),
     }
 }
@@ -160,7 +160,7 @@ pub(crate) fn tool_releases(
         .map(|guard| guard.clone())
         .map_err(lock_error)?;
 
-    tools::releases(&spec, &settings, miyin_core::update::Reporter::silent())
+    tools::releases(&spec, &settings, ruststar_core::update::Reporter::silent())
 }
 
 /// 装一个工具。version 传 null 表示装最新的。
@@ -179,7 +179,7 @@ pub(crate) fn install_tool(
         .map(|guard| guard.clone())
         .map_err(lock_error)?;
 
-    let reporter = miyin_core::update::Reporter::silent();
+    let reporter = ruststar_core::update::Reporter::silent();
     let list = tools::releases(&spec, &settings, reporter)?;
 
     let picked = match &version {
@@ -215,7 +215,7 @@ pub(crate) fn open_tool_repo(id: String) -> Result<(), String> {
 /// 当前程序版本。
 #[tauri::command(async)]
 pub(crate) fn app_version() -> String {
-    miyin_core::update::current_version().to_string()
+    ruststar_core::update::current_version().to_string()
 }
 
 /// 当前生效的网络设置。
@@ -248,12 +248,12 @@ pub(crate) fn set_network_settings(
 #[tauri::command(async)]
 pub(crate) fn detected_proxy(
     state: State<'_, AppState>,
-) -> Option<miyin_core::update::net::DetectedProxy> {
+) -> Option<ruststar_core::update::net::DetectedProxy> {
     state
         .network
         .lock()
         .ok()
-        .and_then(|guard| miyin_core::update::net::detect_proxy(&guard))
+        .and_then(|guard| ruststar_core::update::net::detect_proxy(&guard))
 }
 
 /// 检查更新。**网络失败不算错误**：包在返回值里，界面照常显示"检查失败"。
@@ -279,8 +279,8 @@ pub(crate) async fn check_update(
         let emit = |message: &str| {
             let _ = window.emit("update://log", message.to_string());
         };
-        miyin_core::update::check::check(
-            &miyin_core::update::current_version(),
+        ruststar_core::update::check::check(
+            &ruststar_core::update::current_version(),
             &settings,
             Reporter::with_log(&emit),
         )
@@ -309,8 +309,8 @@ pub(crate) async fn download_update(
     let staged = tauri::async_runtime::spawn_blocking(move || -> Result<Staged, String> {
         // 用最新一次检查的结果拿资产；这里再查一次，避免界面把过期的 URL 传回来
         let quiet = |_: &str| {};
-        let found = miyin_core::update::check::check(
-            &miyin_core::update::current_version(),
+        let found = ruststar_core::update::check::check(
+            &ruststar_core::update::current_version(),
             &settings,
             Reporter::with_log(&quiet),
         );
@@ -342,7 +342,7 @@ pub(crate) async fn download_update(
 
         // C8 落盘侧：用 stage_checked 拿显式的「验过 / 没验过」信号
         //（走旧 stage 的话，Unverified 会在 core 内被抹平成普通结果）
-        miyin_core::update::stage_checked(
+        ruststar_core::update::stage_checked(
             &asset,
             &settings,
             &data_dir,
@@ -358,10 +358,10 @@ pub(crate) async fn download_update(
     .map_err(|error| format!("下载任务异常：{error}"))??;
 
     // C8 落盘侧：官方源没提供 SHA-256 摘要时是降级路径（校验被跳过、包照常安装），
-    // 显式匹配变体落一条 WARN —— release 没有控制台，miyin-launcher.log 是唯一凭证。
+    // 显式匹配变体落一条 WARN —— release 没有控制台，ruststar-launcher.log 是唯一凭证。
     if matches!(
         staged.verification,
-        miyin_core::update::DownloadVerification::Unverified(_)
+        ruststar_core::update::DownloadVerification::Unverified(_)
     ) {
         tracing::warn!("该发行版未提供 SHA-256 摘要，已跳过完整性校验，建议留意来源");
     }
@@ -393,7 +393,7 @@ pub(crate) fn apply_update(
         let _ = app.emit("update://log", message.to_string());
     };
 
-    miyin_core::update::apply(&staged, &current, &data_dir, Reporter::with_log(&emit))
+    ruststar_core::update::apply(&staged, &current, &data_dir, Reporter::with_log(&emit))
         .map_err(|error| error.to_string())?;
 
     // 给脚本一点时间起来，然后让出 exe
@@ -418,7 +418,7 @@ pub(crate) fn pick_game_directory() -> Option<String> {
 #[tauri::command(async)]
 pub(crate) fn merge_status(
     state: State<'_, AppState>,
-) -> Option<miyin_core::library::merge::MergePlan> {
+) -> Option<ruststar_core::library::merge::MergePlan> {
     state.merge_plan.lock().ok().and_then(|plan| plan.clone())
 }
 
@@ -427,8 +427,8 @@ pub(crate) fn merge_status(
 pub(crate) fn merge_apply(
     choices: std::collections::HashMap<String, String>,
     state: State<'_, AppState>,
-) -> Result<miyin_core::library::merge::MergeReport, String> {
-    use miyin_core::library::merge::MergeChoice;
+) -> Result<ruststar_core::library::merge::MergeReport, String> {
+    use ruststar_core::library::merge::MergeChoice;
 
     let plan = state
         .merge_plan
@@ -449,7 +449,7 @@ pub(crate) fn merge_apply(
         })
         .collect();
 
-    let report = miyin_core::library::merge::apply(&plan.target, &plan, &parsed)
+    let report = ruststar_core::library::merge::apply(&plan.target, &plan, &parsed)
         .map_err(|error| error.to_string())?;
     if let Ok(mut held) = state.merge_plan.lock() {
         *held = None;
@@ -459,7 +459,7 @@ pub(crate) fn merge_apply(
 
 #[tauri::command(async)]
 pub(crate) fn resolve_site_url(https: String, http: String) -> String {
-    if miyin_core::net::https_usable(&https) {
+    if ruststar_core::net::https_usable(&https) {
         https
     } else {
         http

@@ -1,6 +1,6 @@
-//! 全局日志：tracing 落 `<数据根>/logs/miyin-launcher.log`，按日滚动，旧文件保留 7 天。
+//! 全局日志：tracing 落 `<数据根>/logs/ruststar-launcher.log`，按日滚动，旧文件保留 7 天。
 //!
-//! 订阅器**只在这层初始化**（AGENTS 的 C3 硬标准：miyin-core 不许依赖任何日志 crate）。
+//! 订阅器**只在这层初始化**（AGENTS 的 C3 硬标准：ruststar-core 不许依赖任何日志 crate）。
 //! release 是 `windows_subsystem = "windows"`（main.rs:2），没有控制台 —— 日志文件
 //! 就是排查「启动失败 / 白屏 / 挂载没生效」的唯一出口，这正是本次改造的意义。
 //!
@@ -20,12 +20,12 @@ use tracing_subscriber::EnvFilter;
 use tracing_subscriber::layer::SubscriberExt;
 use tracing_subscriber::util::SubscriberInitExt;
 
-/// 旧日志保留天数：按日滚动每天一个 `miyin-launcher.log.YYYY-MM-DD`，
+/// 旧日志保留天数：按日滚动每天一个 `ruststar-launcher.log.YYYY-MM-DD`，
 /// tracing-appender 不管清理，启动时在这里把超过保留期的删掉。
 pub(crate) const LOG_RETENTION_DAYS: u64 = 7;
 
 /// 日志文件名（固定；按日滚动产生的旧文件是 `<名字>.<日期>`）。
-const LOG_FILE_NAME: &str = "miyin-launcher.log";
+const LOG_FILE_NAME: &str = "ruststar-launcher.log";
 
 /// 提权助手继承日志目录用的环境变量（`std::env::set_var` 由 `run` 在 UNSAFE 块里设置）。
 pub(crate) const LOG_DIR_ENV: &str = "MIYIN_LOG_DIR";
@@ -38,7 +38,7 @@ pub(crate) fn init(log_dir: &Path) -> WorkerGuard {
     let _ = std::fs::create_dir_all(log_dir);
     remove_expired(log_dir);
 
-    // 按日滚动 + 非阻塞写：tracing-appender 自带后台线程，roll 出 `miyin-launcher.log.日期`
+    // 按日滚动 + 非阻塞写：tracing-appender 自带后台线程，roll 出 `ruststar-launcher.log.日期`
     let (writer, guard) =
         tracing_appender::non_blocking(tracing_appender::rolling::daily(log_dir, LOG_FILE_NAME));
     let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info"));
@@ -66,10 +66,10 @@ pub(crate) fn init_for_worker() -> Option<WorkerGuard> {
     Some(init(&dir))
 }
 
-/// 删掉超过保留期的旧日志（只动 `miyin-launcher.log.<日期>`，按文件修改时间判断）。
+/// 删掉超过保留期的旧日志（只动 `ruststar-launcher.log.<日期>`，按文件修改时间判断）。
 ///
 /// 保留策略是「≥ [`LOG_RETENTION_DAYS`] 天」：只有修改时间早于「现在 − 保留期」
-/// 的滚动文件才删，当天的 `miyin-launcher.log` 本体永远不动。
+/// 的滚动文件才删，当天的 `ruststar-launcher.log` 本体永远不动。
 fn remove_expired(log_dir: &Path) {
     let Ok(entries) = std::fs::read_dir(log_dir) else {
         return;

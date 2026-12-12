@@ -10,7 +10,7 @@
 
 - **现象**：发布版绿色包在用户机器上双击启动后白屏，WebView2 控制台报 `ERR_CONNECTION_REFUSED`（连接 `http://localhost:5183`）。
 - **根因**：`cargo build --release` 没带 `--features custom-protocol`，Tauri 不把 `ui/dist` 内嵌进二进制，运行时去连 devUrl。
-- **解法**：release 一律 `pnpm -C ui build && cargo build --release -p miyin-launcher --features custom-protocol`；特征已写进 `src-tauri/Cargo.toml`。
+- **解法**：release 一律 `pnpm -C ui build && cargo build --release -p ruststar-launcher --features custom-protocol`；特征已写进 `src-tauri/Cargo.toml`。
 - **教训**：构建命令必须整条复制使用，凭记忆敲就会漏 feature；dev server 存在与否掩盖了这个错。
 - **日期**：日期不详（AGENTS.md §5/§14.9 注明「这个坑踩过一次」）。
 
@@ -36,7 +36,7 @@
 
 - **现象**：把 zip、CLI、预览图塞进仓库根 `dist/`，或把 `ui/dist`、`target/release/` 与 `dist/` 当成一回事，投放产物不对。
 - **根因**：三处产物路径名字接近：`ui/dist`（Vite 产物，构建时内嵌）、`target/release/`（真正的 exe）、仓库根 `dist/`（本地投放目录，只放单独 exe）。
-- **解法**：`dist/SC2Miyin-Launcher.exe` 由 `target/release/miyin-launcher.exe` 改名/复制而来；exe 名不能带空格（带空格会让 msedgewebview2 启动即崩）；CI 发布物由 release.yml 生成，与此无关。
+- **解法**：`dist/RustStar.exe` 由 `target/release/ruststar-launcher.exe` 改名/复制而来；exe 名不能带空格（带空格会让 msedgewebview2 启动即崩）；CI 发布物由 release.yml 生成，与此无关。
 - **教训**：产物去向写进脚本/文档，不要手工挪文件碰运气。
 - **日期**：日期不详（AGENTS.md §14.9 注明「踩过混淆」）。
 
@@ -146,7 +146,7 @@
 
 ## 17. 版本号复用导致两个同名不同能力的产物
 
-- **现象**：tag `v0.1.0a25` 指向的构建没有 companion 功能，而测试包 `SC2Miyin-Launcher-0.1.0a25.zip`（`v0.1.0a25-13-gc99e385` 手工打包）有。
+- **现象**：tag `v0.1.0a25` 指向的构建没有 companion 功能，而测试包 `RustStar-0.1.0a25.zip`（`v0.1.0a25-13-gc99e385` 手工打包）有。
 - **根因**：同一版本号被复用（tag 之后又有手工打包），产物来源不同、树不同。
 - **解法**：静态核验产物哈希与 git tag 对应的树；手工打包须带描述性后缀，不复用已发布的版本号。
 - **教训**：版本号是承诺，不是标签纸；对账要以哈希 + tag 树为准，不以文件名为准。

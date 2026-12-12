@@ -33,7 +33,7 @@ pub(crate) fn reveal_path(path: String) -> Result<(), String> {
 #[tauri::command(async)]
 pub(crate) fn campaign_cover(dir: String) -> Option<String> {
     let dir = PathBuf::from(dir);
-    let cover = miyin_core::library::store::find_cover(&dir).map(|found| dir.join(found))?;
+    let cover = ruststar_core::library::store::find_cover(&dir).map(|found| dir.join(found))?;
     file_to_data_url(&cover)
 }
 
@@ -60,7 +60,7 @@ pub(crate) fn variant_cover(
 
     // 相对路径来自索引文件，落盘前仍然过一遍白名单校验
     let root = state.library.slot_dir(&slot).join(&variant_id);
-    let target = miyin_core::safety::ensure_within(&root, &root.join(&relative)).ok()?;
+    let target = ruststar_core::safety::ensure_within(&root, &root.join(&relative)).ok()?;
     file_to_data_url(&target)
 }
 

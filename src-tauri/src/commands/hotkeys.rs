@@ -6,9 +6,9 @@
 use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use miyin_core::campaign_hotkeys;
-use miyin_core::hotkeys;
-use miyin_core::library::activation;
+use ruststar_core::campaign_hotkeys;
+use ruststar_core::hotkeys;
+use ruststar_core::library::activation;
 use tauri::State;
 
 use crate::AppState;

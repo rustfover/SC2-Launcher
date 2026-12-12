@@ -4,8 +4,8 @@ import { delay } from "./fixtures";
 const profiles: HotkeyProfileInfo[] = [
   {
     account: "演示账号",
-    name: "弥音演示.SC2Hotkeys",
-    path: "demo/Accounts/1001/Hotkeys/弥音演示.SC2Hotkeys",
+    name: "锈星演示.SC2Hotkeys",
+    path: "demo/Accounts/1001/Hotkeys/锈星演示.SC2Hotkeys",
     modified: 1762000000,
     size: 222,
   },

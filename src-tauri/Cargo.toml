@@ -1,13 +1,13 @@
 [package]
-name = "miyin-launcher"
+name = "ruststar-launcher"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 authors.workspace = true
-description = "弥音启动器 —— 星际争霸 II 战役与 Mod 管理器"
+description = "锈星启动器 —— 星际争霸 II 战役与 Mod 管理器"
 
 [lib]
-name = "miyin_launcher"
+name = "ruststar_launcher"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [features]
@@ -27,7 +27,7 @@ filetime = "0.2.26"
 tauri-build = "2.6.3"
 
 [dependencies]
-miyin-core = { path = "../crates/miyin-core" }
+ruststar-core = { path = "../crates/ruststar-core" }
 rfd = "0.17.2"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.151"
@@ -50,9 +50,9 @@ windows = { version = "0.61", features = [
   "Win32_UI_Shell_Common",
   "Win32_UI_WindowsAndMessaging",
 ] }
-# 日志（订阅器只在这层初始化；miyin-core 不许依赖任何日志 crate）
+# 日志（订阅器只在这层初始化；ruststar-core 不许依赖任何日志 crate）
 tracing = "0.1.41"
 tracing-subscriber = { version = "0.3.20", features = ["fmt", "env-filter"] }
 tracing-appender = "0.2.3"
-# 注册表兜底探测 WebView2 运行时（与 miyin-core 用的是同一个 crate，不新增依赖树）
+# 注册表兜底探测 WebView2 运行时（与 ruststar-core 用的是同一个 crate，不新增依赖树）
 winreg = "0.56.0"

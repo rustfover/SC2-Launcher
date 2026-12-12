@@ -492,7 +492,7 @@ export function SettingsView(props: SettingsViewProps) {
       />
 
       <section className="card panel about">
-        <img className="about__art" src={MIYIN.portrait} alt="弥音" />
+        <img className="about__art" src={MIYIN.portrait} alt="锈星" />
         <div className="about__body">
           <header className="panel__head">
             <h3 className="panel__title">关于</h3>
@@ -501,8 +501,8 @@ export function SettingsView(props: SettingsViewProps) {
             </span>
           </header>
           <p className="hint">
-            弥音启动器（MiYin Launcher）：星际争霸 II 战役与 Mod 管理器，使用 Rust 编写。
-            界面风格参考 HMCL；包格式兼容 CCM 与弥音标准格式。
+            锈星启动器（RustStar）：星际争霸 II 战役与 Mod 管理器，使用 Rust 编写。
+            界面风格参考 HMCL；包格式兼容 CCM 与锈星标准格式。
           </p>
           <p className="hint">
             当前运行模式：{props.isDesktop ? "桌面版" : "浏览器演示模式（数据为示例）"}。

@@ -4,9 +4,9 @@
 
 use std::path::Path;
 
-use miyin_core::campaign::package;
-use miyin_core::library::{LibraryMod, ModChanges, StandaloneMod, mods};
-use miyin_core::sc2::GameModEntry;
+use ruststar_core::campaign::package;
+use ruststar_core::library::{LibraryMod, ModChanges, StandaloneMod, mods};
+use ruststar_core::sc2::GameModEntry;
 use tauri::State;
 
 use crate::{AppState, decision_error, platform::AskOnBusy, require_installation};
@@ -275,12 +275,12 @@ pub(crate) fn list_library_mods(state: State<'_, AppState>) -> Result<Vec<Librar
 
     // 独立模组「真的铺在 Mods/ 里」与否（它们不走战役的 owner 记账）
     let installed: std::collections::BTreeSet<String> =
-        miyin_core::library::Manifest::load(state.library.root())
+        ruststar_core::library::Manifest::load(state.library.root())
             .files
             .iter()
             .filter_map(|item| match &item.owner {
-                miyin_core::library::Owner::Mod { id } => Some(id.clone()),
-                miyin_core::library::Owner::Campaign { .. } => None,
+                ruststar_core::library::Owner::Mod { id } => Some(id.clone()),
+                ruststar_core::library::Owner::Campaign { .. } => None,
             })
             .collect();
 
@@ -296,7 +296,7 @@ pub(crate) fn list_library_mods(state: State<'_, AppState>) -> Result<Vec<Librar
             mounted: record.enabled,
             in_game: installed.contains(&record.id),
             parts: record.parts,
-            origin: miyin_core::library::ModOrigin::Standalone,
+            origin: ruststar_core::library::ModOrigin::Standalone,
             required: false,
             standalone_id: Some(record.id.clone()),
             modid: Some(mods::effective_id(&record)),

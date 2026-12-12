@@ -1,9 +1,9 @@
-# 命令行工具 miyin-cli
+# 命令行工具 ruststar-cli
 
 给**其他开发工具与 agent** 用的：检查一个战役包，输出机器可读的 JSON 与退出码，
 不必读 Rust 源码、也不必复刻一遍解析逻辑。
 
-看的就是界面上那套东西 —— 同一个 `miyin_core::campaign::package::inspect()`，
+看的就是界面上那套东西 —— 同一个 `ruststar_core::campaign::package::inspect()`，
 所以**字段名与界面同源，一个不改**。改了这里就等于改契约，请同步本文档。
 
 > `inspect` / `identify` / `placements` / `compat` 用于只读检查战役包。
@@ -14,30 +14,30 @@
 ## 1. 快速上手
 
 ```bash
-cargo build -p miyin-cli                      # 产物：target/debug/miyin-cli.exe
-cargo build --release -p miyin-cli            # 发出去的：target/release/miyin-cli.exe（dist/ 里也有一份）
-# 发行版里它是**单独附件**（miyin-cli-<版本>.zip），不在启动器主包里
+cargo build -p ruststar-cli                      # 产物：target/debug/ruststar-cli.exe
+cargo build --release -p ruststar-cli            # 发出去的：target/release/ruststar-cli.exe（dist/ 里也有一份）
+# 发行版里它是**单独附件**（ruststar-cli-<版本>.zip），不在启动器主包里
 
 # 一个包：stdout 是一个对象
-target/debug/miyin-cli inspect "D:/包/枪兵之翼.zip"
+target/debug/ruststar-cli inspect "D:/包/枪兵之翼.zip"
 
 # 多个包：stdout 是数组
-target/debug/miyin-cli inspect a.zip b.zip --pretty
+target/debug/ruststar-cli inspect a.zip b.zip --pretty
 
 # 属于哪部战役（认不出来会如实说）
-target/debug/miyin-cli identify x.zip
+target/debug/ruststar-cli identify x.zip
 
 # 每个载荷会落到游戏目录的哪里
-target/debug/miyin-cli placements x.zip --slot lotv --pretty
+target/debug/ruststar-cli placements x.zip --slot lotv --pretty
 
 # 按我们的约定 vs 按枢纽（CCM）：哪些文件游戏认，哪些不认
-target/debug/miyin-cli compat x.zip --pretty
+target/debug/ruststar-cli compat x.zip --pretty
 ```
 
 直接拿来判断（例：只看能不能装）：
 
 ```bash
-target/debug/miyin-cli inspect a.zip > /dev/null 2>&1 && echo "可安装" || echo "有问题（退出码 $?）"
+target/debug/ruststar-cli inspect a.zip > /dev/null 2>&1 && echo "可安装" || echo "有问题（退出码 $?）"
 ```
 
 ---
@@ -230,7 +230,7 @@ JSON 里如实写 `"slug": null`。这不是"失败"，是结论（见 §4）。
 
 ### 两套约定到底是什么
 
-| | **ours**（弥音） | **nexus**（枢纽 / CCM） |
+| | **ours**（锈星） | **nexus**（枢纽 / CCM） |
 | --- | --- | --- |
 | 官方改版（`campaign=wol`…） | `Maps/Campaign[/子目录]/` | `Maps/CustomCampaigns/<名字>/` |
 | 自制战役（`campaign=custom`） | `Maps/CustomCampaigns/<名字>/` | 同左 |
@@ -314,7 +314,7 @@ C:/包/枪兵之翼.zip: 这个包声明成 wol：枢纽那套不看声明，会
 `2` 时 **stdout 是空的**（不吐半截 JSON）：`inspect` 会把所有路径先验一遍，
 错一个就整体不输出。
 
-常见的 broken 码（完整清单以 `crates/miyin-core` 为准）：
+常见的 broken 码（完整清单以 `crates/ruststar-core` 为准）：
 
 | code | 什么情况 |
 | --- | --- |
@@ -331,8 +331,8 @@ C:/包/枪兵之翼.zip: 这个包声明成 wol：枢纽那套不看声明，会
 
 ```bash
 cd "D:/Code/Rust/HSCL"
-cargo build -p miyin-cli
-CLI=target/debug/miyin-cli.exe
+cargo build -p ruststar-cli
+CLI=target/debug/ruststar-cli.exe
 
 # 1) 预检：能装吗？是哪个槽位？
 "$CLI" inspect "D:/包/枪兵之翼.zip" --pretty
@@ -355,7 +355,7 @@ echo "exit=$?"
 import json, subprocess
 
 run = subprocess.run(
-    ["target/debug/miyin-cli.exe", "inspect", "D:/包/枪兵之翼.zip"],
+    ["target/debug/ruststar-cli.exe", "inspect", "D:/包/枪兵之翼.zip"],
     capture_output=True,
 )
 report = json.loads(run.stdout)          # 好包 -> 一个对象

@@ -4,9 +4,9 @@
 
 use std::path::{Path, PathBuf};
 
-use miyin_core::campaign::metadata::PackageKind;
-use miyin_core::campaign::package::{self, PackageInspection};
-use miyin_core::library::{
+use ruststar_core::campaign::metadata::PackageKind;
+use ruststar_core::campaign::package::{self, PackageInspection};
+use ruststar_core::library::{
     self, Conflict, DocInfo, ImportMode, ImportedVariant, MainMapChoice, MapEntry, ModEntry,
     SlotView, Variant, VariantChanges,
 };
@@ -41,7 +41,7 @@ pub(crate) fn activation_conflicts(
     slot: String,
     variant_id: String,
     state: State<'_, AppState>,
-) -> Result<Vec<miyin_core::library::ActiveConflict>, String> {
+) -> Result<Vec<ruststar_core::library::ActiveConflict>, String> {
     let installation = require_installation(&state)?;
     library::conflicts(&state.library, &installation, &slot, &variant_id)
         .map_err(|error| error.to_string())
@@ -70,7 +70,7 @@ pub(crate) fn inspect_package(path: String) -> Result<PackageInspection, String>
 #[derive(Debug, Clone, Copy, serde::Serialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum ImportSource {
-    /// 读到了 CCM 或弥音约定的元数据 —— **以数据为准**。
+    /// 读到了 CCM 或锈星约定的元数据 —— **以数据为准**。
     Metadata,
     /// 没有元数据，靠证据链自动识别 —— **尽力而为**。
     Inferred,
@@ -140,8 +140,8 @@ pub(crate) fn prepare_import(
     } else if inspection.identification.is_none()
         && matches!(
             inspection.format,
-            miyin_core::campaign::CampaignFormat::Ccm
-                | miyin_core::campaign::CampaignFormat::Standard
+            ruststar_core::campaign::CampaignFormat::Ccm
+                | ruststar_core::campaign::CampaignFormat::Standard
         )
         && inspection.suggested_slot.as_deref().is_some()
     {
@@ -200,11 +200,11 @@ pub(crate) fn import_package(
     // 7-Zip 刷、逐文件搬都刷得比界面快，按 80ms 节流（100% 放行，不然收尾那一下可能被吞掉）。
     let mut last_sent: Option<std::time::Instant> = None;
     let progress_app = app.clone();
-    let report = move |snapshot: miyin_core::progress::Snapshot| {
+    let report = move |snapshot: ruststar_core::progress::Snapshot| {
         // core 不打日志，一次性的说明（如「文件很多，导入会比较慢」）经快照的
         // note 字段过来：落日志 + 发事件给界面，不挤占进度条的节流节奏。
         if let Some(note) = snapshot.note {
-            if note == miyin_core::progress::NOTE_MANY_FILES {
+            if note == ruststar_core::progress::NOTE_MANY_FILES {
                 let text = format!("这个包文件很多（{} 个），导入会比较慢", snapshot.files);
                 tracing::warn!("{text}");
                 let _ = progress_app.emit("import://note", text);
@@ -230,7 +230,7 @@ pub(crate) fn import_package(
         );
     };
 
-    miyin_core::progress::with_reporter(report, || {
+    ruststar_core::progress::with_reporter(report, || {
         library::import_for_installation_with(
             &state.library,
             &installation,
@@ -494,7 +494,7 @@ pub(crate) fn update_variant(
         .map_err(|error| error.to_string())
 }
 
-/// 把某个版本导出成战役包（弥音包 / 星际枢纽兼容包）。
+/// 把某个版本导出成战役包（锈星包 / 星际枢纽兼容包）。
 #[tauri::command(async)]
 pub(crate) fn export_variant(
     slot: String,
@@ -562,10 +562,10 @@ fn find_variant(
         .ok_or_else(|| "未找到此版本".to_string())
 }
 
-/// 解析前端传来的导出格式；不认识就报错，别默默当弥音包。
+/// 解析前端传来的导出格式；不认识就报错，别默默当锈星包。
 fn parse_export_format(raw: Option<&str>) -> Result<library::export::ExportFormat, String> {
     match raw {
-        None | Some("") => Ok(library::export::ExportFormat::Miyin),
+        None | Some("") => Ok(library::export::ExportFormat::RustStar),
         Some(value) => library::export::ExportFormat::parse(value)
             .ok_or_else(|| format!("未知的导出格式：{value}")),
     }
@@ -608,16 +608,17 @@ pub(crate) fn launch_game(state: State<'_, AppState>) -> Result<(), String> {
 
     // 模组由启动器负责：点「启动游戏」也先把已启用版本的模组铺齐 ——
     // 不能只靠启动时那一次（用户可能刚挂了新模组）。失败不拦启动。
-    if let Err(error) = miyin_core::library::activation::sync_mods(&state.library, &installation) {
+    if let Err(error) = ruststar_core::library::activation::sync_mods(&state.library, &installation)
+    {
         tracing::warn!("启动前的模组挂载失败：{error}");
     }
-    let _ = miyin_core::library::mods::sync(state.library.root(), &installation);
+    let _ = ruststar_core::library::mods::sync(state.library.root(), &installation);
 
     // 铺完再核对一遍：清单里记着、游戏目录里文件却缺了的战役 —— 这时候进游戏只会进原版，
     // 用户还以为在玩改版。缺了就拦住并指明去哪一页重新启用（**不在这里偷偷补拷地图**：
     // 启动时改 Maps/ 比提示他一趟贵得多）。
     let missing =
-        miyin_core::library::activation::incomplete_installation(&state.library, &installation);
+        ruststar_core::library::activation::incomplete_installation(&state.library, &installation);
     if !missing.is_empty() {
         return Err(format!(
             "游戏目录里的战役文件不完整，请到对应战役页重新启用：\n{}",
@@ -704,7 +705,7 @@ pub(crate) fn update_variant_from_package(
     password: Option<String>,
     app: tauri::AppHandle,
     state: State<'_, AppState>,
-) -> Result<miyin_core::library::Replaced, String> {
+) -> Result<ruststar_core::library::Replaced, String> {
     let installation = require_installation(&state)?;
 
     // 换哪一个**已安装的包**：
@@ -740,10 +741,10 @@ pub(crate) fn update_variant_from_package(
             &state.library,
             Path::new(&path),
             &slot,
-            miyin_core::library::ImportMode::Rename,
+            ruststar_core::library::ImportMode::Rename,
             password.as_deref(),
         )
-        .map(|variant| miyin_core::library::Replaced {
+        .map(|variant| ruststar_core::library::Replaced {
             variant,
             added_mods: Vec::new(),
             warnings: Vec::new(),
@@ -759,7 +760,7 @@ fn prepared_map(
     map: &str,
 ) -> Result<
     (
-        miyin_core::sc2::Installation,
+        ruststar_core::sc2::Installation,
         PathBuf,
         Option<String>,
         Vec<String>,

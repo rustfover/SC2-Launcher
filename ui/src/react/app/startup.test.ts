@@ -12,7 +12,7 @@ async function fresh(): Promise<typeof import("./startup")> {
 }
 
 function makeApp(): HTMLElement {
-  document.body.innerHTML = '<div id="app"><p>正在启动弥音启动器…</p></div>';
+  document.body.innerHTML = '<div id="app"><p>正在启动锈星启动器…</p></div>';
   return document.getElementById("app") as HTMLElement;
 }
 
@@ -36,7 +36,7 @@ describe("启动兜底", () => {
     expect(app.textContent).toContain("boom");
     expect(app.querySelector("button.btn")).not.toBeNull();
     // 静态占位已经被换掉
-    expect(app.textContent).not.toContain("正在启动弥音启动器");
+    expect(app.textContent).not.toContain("正在启动锈星启动器");
   });
 
   it("未处理的 Promise 拒绝也算启动失败", async () => {
@@ -61,7 +61,7 @@ describe("启动兜底", () => {
     window.dispatchEvent(new ErrorEvent("error", { message: "迟到的错误" }));
 
     expect(app.querySelector(".boot-fail")).toBeNull();
-    expect(app.textContent).toContain("正在启动弥音启动器");
+    expect(app.textContent).toContain("正在启动锈星启动器");
   });
 
   it("20 秒还没挂载：显示启动超时", async () => {
