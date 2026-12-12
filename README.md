@@ -2,8 +2,8 @@
 
 > 用 Rust 写的《星际争霸 II》**战役与补丁管理器**。产品形态借鉴 [HMCL](https://github.com/HMCL-dev/HMCL) 的「启动器即管理中心」思路。
 
-[![CI](https://github.com/SuperQuail/SC2Miyin-Launcher/actions/workflows/ci.yml/badge.svg)](https://github.com/SuperQuail/SC2Miyin-Launcher/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/SuperQuail/SC2Miyin-Launcher?include_prereleases&label=release)](https://github.com/SuperQuail/SC2Miyin-Launcher/releases)
+[![CI](https://github.com/rustfover/SC2-Launcher/actions/workflows/ci.yml/badge.svg)](https://github.com/rustfover/SC2-Launcher/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/rustfover/SC2-Launcher?include_prereleases&label=release)](https://github.com/rustfover/SC2-Launcher/releases)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 ---
@@ -38,7 +38,7 @@
 
 ## 快速开始
 
-从 [Releases](https://github.com/SuperQuail/SC2Miyin-Launcher/releases) 下载
+从 [Releases](https://github.com/rustfover/SC2-Launcher/releases) 下载
 `SC2Miyin-Launcher-<版本>-win64.zip`，解压到普通文件夹后双击 `SC2Miyin-Launcher.exe`。
 
 - **免安装**，绿色版压缩包包含启动器和 [metadata 编写约定](docs/metadata.md)。战役库默认位于星际争霸 II 安装目录同级的 `miyin_launcher_data/`。
@@ -77,7 +77,7 @@ pnpm -C ui dev
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo test --workspace
-pnpm -C ui build            # 含 vue-tsc 类型检查
+pnpm -C ui build            # 含 tsc 类型检查
 ```
 
 CI 在 `main` 上跑，见 [.github/workflows/ci.yml](.github/workflows/ci.yml)。
@@ -105,7 +105,7 @@ crates/miyin-core/     领域核心：不含任何 GUI 依赖
   campaign/            包格式：元数据、预检、归属判定、任意打包形式
   library/             战役库：多版本、补丁合成、启用回滚、导出
 src-tauri/             桌面壳：只做状态持有与命令转发
-ui/                    Vue 3 + TypeScript 前端
+ui/                    React 18 + TypeScript 前端
 docs/                  格式规范与发行说明
 ```
 
