@@ -281,11 +281,12 @@ pub fn extract(archive: &Path, destination: &Path, password: Option<&str>) -> Re
             stdout_text.push_str(&chunk);
             // 百分比可能被两次读切断：带上上一段的尾巴一起认
             let window = format!("{tail}{chunk}");
-            if let Some(percent) = percent_in(&window) {
-                if percent > last && percent < 100 {
-                    last = percent;
-                    report_percent(percent);
-                }
+            if let Some(percent) = percent_in(&window)
+                && percent > last
+                && percent < 100
+            {
+                last = percent;
+                report_percent(percent);
             }
             tail = window
                 .chars()
@@ -333,12 +334,13 @@ fn percent_in(text: &str) -> Option<u8> {
         while index < bytes.len() && bytes[index].is_ascii_digit() {
             index += 1;
         }
-        if index < bytes.len() && bytes[index] == b'%' && index - start <= 3 {
-            if let Ok(value) = text[start..index].parse::<u8>() {
-                if value <= 100 {
-                    best = Some(best.map_or(value, |previous: u8| previous.max(value)));
-                }
-            }
+        if index < bytes.len()
+            && bytes[index] == b'%'
+            && index - start <= 3
+            && let Ok(value) = text[start..index].parse::<u8>()
+            && value <= 100
+        {
+            best = Some(best.map_or(value, |previous: u8| previous.max(value)));
         }
     }
     best

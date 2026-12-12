@@ -26,10 +26,10 @@ pub fn parse_manifest(text: &str) -> Result<CompanionManifest> {
     let mut manifest: CompanionManifest = serde_json::from_str(text)
         .map_err(|error| Error::Companion(format!("面板清单格式错误：{error}")))?;
     manifest.content.root = normalize_content_root(&manifest.content.root)?;
-    if let Some(panel) = &manifest.panel {
-        if !panel.health.expect.is_object() {
-            return Err(Error::Companion("health.expect 必须是 JSON 对象".into()));
-        }
+    if let Some(panel) = &manifest.panel
+        && !panel.health.expect.is_object()
+    {
+        return Err(Error::Companion("health.expect 必须是 JSON 对象".into()));
     }
     Ok(manifest)
 }
@@ -102,10 +102,10 @@ pub fn plan(manifest: &CompanionManifest, root: &Path, port: u16) -> Result<Comp
             "这个版本只有 exe 式启动器，没有 web 控制面板".into(),
         ));
     };
-    if let Some(runtime) = &manifest.runtime {
-        if runtime.required {
-            package_path(&root, &runtime.root, true)?;
-        }
+    if let Some(runtime) = &manifest.runtime
+        && runtime.required
+    {
+        package_path(&root, &runtime.root, true)?;
     }
 
     let command = panel

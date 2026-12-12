@@ -99,6 +99,25 @@ jobs:
           $isPre = if ($version -match '[a-zA-Z]') { 'true' } else { 'false' }
           "PRERELEASE=$isPre" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
+      - name: 冒烟：产物可启动
+        # C10：出 Release 前跑一下刚打好的绿色版产物，进程存活 >=10 秒即通过。
+        # 提前退出/崩溃 = fail，不附到 Release。
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = 'SC2Miyin-Launcher-*.zip'
+          if (-not (Test-Path $exe)) { throw '冒烟失败：找不到绿色版 zip 产物' }
+          Expand-Archive -Path $exe -DestinationPath smoke-test -Force
+          $smokeExe = Join-Path 'smoke-test' 'SC2Miyin-Launcher.exe'
+          if (-not (Test-Path $smokeExe)) { throw '冒烟失败：zip 里没有 SC2Miyin-Launcher.exe' }
+          $proc = Start-Process -FilePath $smokeExe -PassThru
+          Start-Sleep -Seconds 10
+          # HasExited 在等待期间可能被再次触发，稳妥起见按 Id 查进程是否仍在
+          $alive = Get-Process -Id $proc.Id -ErrorAction SilentlyContinue
+          if (-not $alive) { throw "冒烟失败：启动器在 10 秒内退出（ExitCode=$(if ($proc.HasExited) { $proc.ExitCode } else { '未知' })），不出 Release" }
+          Write-Host "冒烟通过：进程 $($proc.Id) 存活超过 10 秒"
+          Stop-Process -Id $proc.Id -Force
+
       - name: 附到 Release
         uses: softprops/action-gh-release@v2
         with:

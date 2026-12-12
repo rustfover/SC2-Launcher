@@ -119,10 +119,10 @@ impl Installation {
 
     /// 自动发现安装：先查注册表，失败即报 `InstallationNotFound`。
     pub fn discover() -> Result<Self> {
-        if let Some(root) = registry_install_location()? {
-            if let Ok(installation) = Self::from_root(&root, DiscoverySource::Registry) {
-                return Ok(installation);
-            }
+        if let Some(root) = registry_install_location()?
+            && let Ok(installation) = Self::from_root(&root, DiscoverySource::Registry)
+        {
+            return Ok(installation);
         }
         Err(Error::InstallationNotFound)
     }

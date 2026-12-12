@@ -42,10 +42,10 @@ pub fn validate_manifest(
     if let Some(exe) = &manifest.launcher.exe {
         index.require_file(exe, "launcher.exe")?;
     }
-    if let Some(runtime) = &manifest.runtime {
-        if runtime.required || index.contains(&runtime.root) {
-            index.require_dir(&runtime.root, "runtime.root")?;
-        }
+    if let Some(runtime) = &manifest.runtime
+        && (runtime.required || index.contains(&runtime.root))
+    {
+        index.require_dir(&runtime.root, "runtime.root")?;
     }
     let Some(panel) = &manifest.panel else {
         return Ok(());

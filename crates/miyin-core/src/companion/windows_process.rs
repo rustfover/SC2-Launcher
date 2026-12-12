@@ -155,10 +155,9 @@ pub(super) fn spawn(
     // SAFETY: 第一次调用只查询属性表字节数；系统以 ERROR_INSUFFICIENT_BUFFER 报告所需大小。
     if let Err(error) =
         unsafe { InitializeProcThreadAttributeList(None, 1, None, &mut attribute_size) }
+        && (error.code() != windows::core::HRESULT::from_win32(122) || attribute_size == 0)
     {
-        if error.code() != windows::core::HRESULT::from_win32(122) || attribute_size == 0 {
-            return Err(Error::Companion(format!("无法计算面板进程属性：{error}")));
-        }
+        return Err(Error::Companion(format!("无法计算面板进程属性：{error}")));
     }
     let words = attribute_size.div_ceil(std::mem::size_of::<usize>());
     let mut attribute_storage = vec![0usize; words];

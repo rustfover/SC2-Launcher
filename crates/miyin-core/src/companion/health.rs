@@ -124,10 +124,10 @@ fn probe_until(url: &str, expect: &Value, deadline: Instant, cancel: &AtomicBool
         if remaining.is_zero() || response.len() >= MAX_RESPONSE {
             return Ok(false);
         }
-        if let Some((split, length)) = response_header(&response) {
-            if response.len() - split - 4 >= length || length > MAX_RESPONSE {
-                break;
-            }
+        if let Some((split, length)) = response_header(&response)
+            && (response.len() - split - 4 >= length || length > MAX_RESPONSE)
+        {
+            break;
         }
         let _ = stream.set_read_timeout(Some(remaining));
         let wanted = chunk.len().min(MAX_RESPONSE - response.len());

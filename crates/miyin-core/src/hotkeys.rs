@@ -207,11 +207,11 @@ fn replace_line(lines: &mut [String], change: &Entry) -> bool {
         if section != change.section {
             continue;
         }
-        if let Some((id, _)) = trimmed.split_once('=') {
-            if id.trim() == change.id {
-                *line = format!("{}={}", change.id, change.value);
-                return true;
-            }
+        if let Some((id, _)) = trimmed.split_once('=')
+            && id.trim() == change.id
+        {
+            *line = format!("{}={}", change.id, change.value);
+            return true;
         }
     }
     false
@@ -477,14 +477,13 @@ fn patch_campaign_text(
     let mut lines = Vec::new();
     for raw in text.split('\n') {
         let line = raw.strip_suffix('\r').unwrap_or(raw);
-        if let Some(rest) = line.trim().strip_prefix("Button/Hotkey/") {
-            if let Some((button, _)) = rest.split_once('=') {
-                if let Some(key) = wanted.get(button.trim()) {
-                    lines.push(format!("Button/Hotkey/{}={}", button.trim(), key));
-                    changed = true;
-                    continue;
-                }
-            }
+        if let Some(rest) = line.trim().strip_prefix("Button/Hotkey/")
+            && let Some((button, _)) = rest.split_once('=')
+            && let Some(key) = wanted.get(button.trim())
+        {
+            lines.push(format!("Button/Hotkey/{}={}", button.trim(), key));
+            changed = true;
+            continue;
         }
         lines.push(line.to_string());
     }
