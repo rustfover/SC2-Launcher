@@ -62,6 +62,7 @@ docs/                # 分册文档（索引：docs/00-目录.md）；pitfalls.m
 | T3 | ✅ | **换皮·深度档**：crate 改名（ruststar-core/ruststar-cli）、数据目录改名（`ruststar_data`，**带启动时旧目录自动迁移 + 失败回滚**）、导出子目录 `RustStar/`、标识符 `io.github.rustfover.ruststar` |
 | T4 | ⏳ | docs 根目录散文件（analysis-\*、review/、design/ 等 ~18 个）超开发规范 §17.1「散文件 ≤5」上限，发版前合并归档 |
 | T5 | ⏳ | 前端图片显示人工确认 —— 随集成验收（S7/C14）确认后置 ✅ |
+| T6 | ⏳ | 内部 env 命名债务清理：`MIYIN_TEMP`、`miyin-tray` 等兼容语义保留的内部标识符，低优先级，择机统一改名 |
 
 ## 7. 重要设计决策表
 
