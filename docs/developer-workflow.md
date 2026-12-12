@@ -148,8 +148,8 @@ data/snapshots/<时间戳>-<短id>/
 ```text
 复刻战役-8.1.zip
 ├── metadata.txt          # CCM 能读的那份
-├── Miyin/metadata.json   # 完整声明
-└── Miyin/overrides/…     # 覆盖内容
+├── RustStar/metadata.json   # 完整声明
+└── RustStar/overrides/…     # 覆盖内容
 ```
 
 打包是一次**投影**：同一份 `project.json`，可以打出「CCM 能读的部分」和「完整包」两种。
@@ -214,7 +214,7 @@ data/snapshots/<时间戳>-<短id>/
 ### 4.4 SC2Diff：内置固定版本 + 静默更新
 
 现在是**下载**的（`tools/mod.rs`，装在 `<data>/tools/sc2diff/`），而且那次下载**不校验摘要**。
-SC2Diff 是我们自己的项目（`SuperQuail/SC2Diff`），会持续更新 —— 所以既不改成纯下载，
+SC2Diff 是我们自己的项目（`rustfover/SC2Diff`），会持续更新 —— 所以既不改成纯下载，
 也不冻在里面：
 
 **内置一个固定版本，后台静默更新。**

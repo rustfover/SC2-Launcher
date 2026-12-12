@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "SC2Miyin Launcher",
-  "version": "1.0.1",
-  "identifier": "net.miyin.launcher",
+  "productName": "RustStar",
+  "version": "1.0.0",
+  "identifier": "io.github.rustfover.ruststar",
   "build": {
     "frontendDist": "../ui/dist",
     "devUrl": "http://localhost:5183",
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "弥音启动器",
+        "title": "锈星启动器",
         "width": 1200,
         "height": 780,
         "minWidth": 960,

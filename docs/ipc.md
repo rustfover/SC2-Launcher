@@ -6,14 +6,14 @@
 ## 1 形状
 
 ```text
-React 视图 ── api.xxx(...) ──> ui/src/api/bridge.ts ──invoke──> #[tauri::command] ──> miyin-core
+React 视图 ── api.xxx(...) ──> ui/src/api/bridge.ts ──invoke──> #[tauri::command] ──> ruststar-core
                                    │
                                    └─ 浏览器演示模式：ui/src/api/demo（同一个 LauncherApi）
 ```
 
 - **单一接口**：`ui/src/api/types/bridge.ts` 的 `LauncherApi`。前端只通过 `api` 调用，不直接写 `invoke`。
 - **双实现**：`desktop`（真实 IPC）与 `demo`（浏览器演示）都声明为 `LauncherApi` —— 少一个方法编译不过。
-- **命令层是薄壳**：参数校验、状态转发；领域逻辑一律在 `crates/miyin-core`。
+- **命令层是薄壳**：参数校验、状态转发；领域逻辑一律在 `crates/ruststar-core`。
 
 ## 2 命名与参数
 
@@ -30,7 +30,7 @@ Tauri 自动把 `campaignId` 映射到 `campaign_id`；**不要**在 TS 侧手�
 ## 3 返回值与错误
 
 - 一律 `Result<T, String>`，错误串是**给人看的中文**（会直接显示在提示里）。
-- 唯一的结构化信号是前缀 `[PERMISSION]`（[error.rs](../crates/miyin-core/src/error.rs) 的 Display 加）：
+- 唯一的结构化信号是前缀 `[PERMISSION]`（[error.rs](../crates/ruststar-core/src/error.rs) 的 Display 加）：
   界面据此弹提权说明（`ui/src/react/state/usePermission.tsx`）。**不要用中文文本判断错误类型。**
 - 需要新增一类可判断的错误时，加一个 `[CODE] ` 前缀并写进这张表，不要靠文本匹配。
 - 新命令返回 `Result`，别静默成功：`companion_panel_action` 的未知动作现在是 `Err`。

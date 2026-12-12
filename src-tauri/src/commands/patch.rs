@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use miyin_core::library::{self, Binding, Patch};
+use ruststar_core::library::{self, Binding, Patch};
 use tauri::State;
 
 use crate::AppState;

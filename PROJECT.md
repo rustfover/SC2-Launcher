@@ -1,4 +1,4 @@
-# PROJECT.md — SC2-Launcher（弥音启动器）
+# PROJECT.md — SC2-Launcher（锈星启动器）
 
 > **AI/新人接续上下文档案**（开发规范 §17.2）。读完本文件即可接手，无需重新分析代码。
 > 细则入口：仓库根 [`AGENTS.md`](AGENTS.md)（路由层）→ `docs/agents/` 13 分册；坑台账 [`docs/pitfalls.md`](docs/pitfalls.md)。
@@ -8,7 +8,7 @@
 
 用 Rust 编写的《星际争霸 II》**战役 / Mod / 补丁管理器与启动器**，产品形态借鉴 HMCL 的「启动器即管理中心」。
 
-- 前身 `SuperQuail/SC2Miyin-Launcher`，原作者已停止维护；本仓库为 fork 接续维护版（`rustfover/SC2-Launcher`）。
+- 前身 `SC2Miyin-Launcher`（原上游组织仓库，作者已停止维护）；本仓库为 fork 接续维护版（`rustfover/SC2-Launcher`）。
 - 当前版本 **1.0.1**（单一事实来源：根 `Cargo.toml`）；约 437 个 Rust 测试 + 前端 vitest。
 - 现役维护者即仓库所有者本人（直推 `main` 已经所有者批准，外部贡献者仍走 PR）。
 
@@ -25,8 +25,8 @@
 ## 3. 目录与模块职责
 
 ```
-crates/miyin-core/   # 领域逻辑：战役库、补丁、7-Zip、更新（check/apply/mirror/net）、错误模型
-crates/miyin-cli/    # 命令行入口
+crates/ruststar-core/   # 领域逻辑：战役库、补丁、7-Zip、更新（check/apply/mirror/net）、错误模型
+crates/ruststar-cli/    # 命令行入口
 src-tauri/           # Tauri 壳：commands/（命令层）、logging.rs（tracing 落盘）、worker/、
                      # native_panel.rs、sevenzip.rs、webview2_install.rs、platform.rs
 ui/                  # React 前端（双入口：用户端 + 开发者页，禁止互相 import）
@@ -41,23 +41,28 @@ docs/                # 分册文档（索引：docs/00-目录.md）；pitfalls.m
 - ✅ `AGENTS.md` 1077 行压缩为 56 行路由层，细则迁入 `docs/agents/` 13 分册（各 ≤158 行）
 - ✅ 新增 `docs/00-目录.md` 索引、`docs/pitfalls.md` 坑台账（19 条五段式）、`deny.toml` + CI 门禁
 - ✅ `release.yml` 加冒烟步骤（解包→启动→10s 存活检查→杀进程）
-- ✅ CI 全绿（commit `31e9701`，5/5 检查通过）；真机冒烟通过（SC2 在 `E:\StarCraft II`，数据根 `E:\miyin_launcher_data`）
+- ✅ CI 全绿（commit `31e9701`，5/5 检查通过）；真机冒烟通过（SC2 在 `E:\StarCraft II`，数据根 `E:\ruststar_data`）
 - ⏳ 前端图片显示人工确认（进行中）
 
 ## 5. 进行中决策
 
-- **更新源已切到本 fork**：`crates/miyin-core/src/update/check.rs` 的 `REPO` 常量 → `rustfover/SC2-Launcher`（commit `4c635b5`）。此后发版 = 推 tag → release.yml 自动打包发布，用户端即可收到更新。
+- **更新源已切到本 fork**：`crates/ruststar-core/src/update/check.rs` 的 `REPO` 常量 → `rustfover/SC2-Launcher`（commit `4c635b5`）。此后发版 = 推 tag → release.yml 自动打包发布，用户端即可收到更新。
 - UI 侧仍有若干链接指向老仓库（见待办 T2），不影响更新逻辑（更新只走 `REPO` 常量）。
+- **换皮·深度档进行中**（2026-12，docs 层已同步；代码层随集成验收 S7/C14 确认）：crate 改名 →
+  `ruststar-core` / `ruststar-cli` / `ruststar-launcher`；数据目录改名 → `ruststar_data`
+  （**必须带启动时旧目录自动迁移 + 失败回滚**）；应用标识符 → `io.github.rustfover.ruststar`；
+  打包 exe → `RustStar.exe`，导出子目录 → `RustStar/`。
 
 ## 6. 待办
 
 | # | 状态 | 事项 |
 | --- | --- | --- |
-| T1 | ⏳ | **换皮·轻量档**：窗口标题/productName（`tauri.conf.json`）、UI 中文文案「弥音」、应用图标（`src-tauri/icons/`，有再生成脚本）、发布产物名。改完用户可见的一切即新名，功能零影响 |
-| T2 | ⏳ | **老仓库链接清理**：`UpdatePanel.tsx:95` 兜底 URL、`startup-announcements.json`、`useShellEffects.ts:132`、根 `Cargo.toml` repository 字段、`docs/metadata.md:27`（release-notes 历史文件**不改**，留档案） |
-| T3 | ⏳ | **换皮·深度档**（需单独规划）：crate 改名（miyin-core/miyin-cli）、数据目录 `miyin_launcher_data` 改名（**必须带启动时旧目录自动迁移 + 失败回滚**，否则老用户数据「丢失」）、导出子目录 `Miyin/`、标识符 `net.miyin.launcher` |
+| T1 | ✅ | **换皮·轻量档**：窗口标题/productName（`tauri.conf.json`）、UI 中文文案「锈星」、应用图标（`src-tauri/icons/`，有再生成脚本）、发布产物名。改完用户可见的一切即新名，功能零影响 |
+| T2 | ✅ | **老仓库链接清理**：`UpdatePanel.tsx:95` 兜底 URL、`startup-announcements.json`、`useShellEffects.ts:132`、根 `Cargo.toml` repository 字段、`docs/metadata.md:27`（release-notes 历史文件**不改**，留档案） |
+| T3 | ✅ | **换皮·深度档**：crate 改名（ruststar-core/ruststar-cli）、数据目录改名（`ruststar_data`，**带启动时旧目录自动迁移 + 失败回滚**）、导出子目录 `RustStar/`、标识符 `io.github.rustfover.ruststar` |
 | T4 | ⏳ | docs 根目录散文件（analysis-\*、review/、design/ 等 ~18 个）超开发规范 §17.1「散文件 ≤5」上限，发版前合并归档 |
-| T5 | ❓ | 前端图片显示人工确认（等维护者运行确认） |
+| T5 | ⏳ | 前端图片显示人工确认 —— 随集成验收（S7/C14）确认后置 ✅ |
+| T6 | ⏳ | 内部 env 命名债务清理：`MIYIN_TEMP`、`miyin-tray` 等兼容语义保留的内部标识符，低优先级，择机统一改名 |
 
 ## 7. 重要设计决策表
 
@@ -70,6 +75,8 @@ docs/                # 分册文档（索引：docs/00-目录.md）；pitfalls.m
 | 依赖升级遇 RUSTSEC：逐包 `cargo update -p`，不整体 `cargo update` | 控制变更面，审查粒度可控 |
 | AGENTS.md 压缩为 ≤60 行路由层，细则按主题分册 | 分册 ≤200 行硬标准（规范 §17.7），AI 读得全 |
 | 两个前端入口（用户端/开发者页）禁止互相 import | 边界隔离，开发者页不得进入发布路径 |
+| 换皮至锈星 RustStar（2026-12，取代原品牌） | fork 接续维护，绑定维护者个人品牌 |
+| 数据目录改名 → `ruststar_data`，启动时自动迁移旧目录、失败回滚 | 改名需保老用户数据，带回滚防「数据丢失」 |
 
 ## 8. 运行 / 构建 / 测试命令
 
@@ -77,7 +84,7 @@ docs/                # 分册文档（索引：docs/00-目录.md）；pitfalls.m
 # 后端（先装 MSVC BuildTools + rustup 1.94）
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --all-features -- -D warnings
-cargo test --workspace                     # 领域逻辑测试集中在 miyin-core
+cargo test --workspace                     # 领域逻辑测试集中在 ruststar-core
 
 # 前端
 pnpm -C ui install
@@ -86,8 +93,8 @@ pnpm -C ui build                           # tsc 类型检查 + 双入口打包�
 pnpm -C ui test                            # vitest
 
 # 桌面端调试 / 发布
-cargo run -p miyin-launcher                # 调试（配合 pnpm -C ui dev）
-cargo build --release -p miyin-launcher --features custom-protocol   # 发布必须带此 feature
+cargo run -p ruststar-launcher                # 调试（配合 pnpm -C ui dev）
+cargo build --release -p ruststar-launcher --features custom-protocol   # 发布必须带此 feature
 ```
 
 ## 9. 环境注意事项

@@ -32,7 +32,7 @@ jobs:
         with:
           workspaces: .
 
-      # 压缩包读写统一走 7-Zip（见 crates/miyin-core/src/archive.rs）。
+      # 压缩包读写统一走 7-Zip（见 crates/ruststar-core/src/archive.rs）。
       # 仓库里的 7z.exe 是 Windows 可执行文件，Linux 上靠发行版的 p7zip。
       - name: 安装 7-Zip（Linux）
         if: runner.os == 'Linux'
@@ -42,10 +42,10 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: Clippy（核心库）
-        run: cargo clippy -p miyin-core --all-targets --all-features -- -D warnings
+        run: cargo clippy -p ruststar-core --all-targets --all-features -- -D warnings
 
       - name: 测试（核心库）
-        run: cargo test -p miyin-core
+        run: cargo test -p ruststar-core
 
   # 前端：类型检查 + 打包
   frontend:
@@ -104,16 +104,16 @@ jobs:
 
       - name: release 构建
         # 少了 custom-protocol 就不会内嵌前端，启动后一片 ERR_CONNECTION_REFUSED
-        run: cargo build --release -p miyin-launcher --features custom-protocol
+        run: cargo build --release -p ruststar-launcher --features custom-protocol
 
       - name: 确认前端真的被内嵌了
         shell: pwsh
         run: |
           # 普通 cargo build 产出的名字取自 [package] name；
           # tauri.conf.json 的 productName 只影响 tauri build 的打包阶段
-          $exe = 'target/release/miyin-launcher.exe'
+          $exe = 'target/release/ruststar-launcher.exe'
           if (-not (Test-Path $exe)) { throw "没找到 $exe" }
           $size = (Get-Item $exe).Length / 1MB
-          Write-Host "产物大小: $[math]::Round($size, 2) MB"
+          Write-Host "产物大小: $([math]::Round($size, 2)) MB"
           # 只嵌了壳的话只有 7 MB 出头；带上前端会明显更大
           if ($size -lt 8) { throw 'exe 太小了，前端多半没内嵌进去' }

@@ -22,7 +22,7 @@ export const updateDemo = {
         version: "0.1.0a4",
         tag: "v0.1.0a4",
         published_at: new Date().toISOString(),
-        html_url: "https://github.com/SuperQuail/SC2Miyin-Launcher/releases",
+        html_url: "https://github.com/rustfover/SC2-Launcher/releases",
         notes: [
           "## 这一版的新东西",
           "",
@@ -50,7 +50,7 @@ export const updateDemo = {
           "",
           "> 更新只替换程序本体，data/ 里的战役与补丁一个字节都不碰。",
           "",
-          "详见 [包格式规范](https://github.com/SuperQuail/SC2Miyin-Launcher/blob/main/docs/package-format.md)。",
+          "详见 [包格式规范](https://github.com/rustfover/SC2-Launcher/blob/main/docs/package-format.md)。",
           "（演示数据，真实运行时这里显示的是 Release 正文。）",
         ].join("\n"),
         prerelease: true,
@@ -101,7 +101,7 @@ export const updateDemo = {
       "直连成功",
       "读到 3 个发行版本（含预发行）",
       "发现新版本 0.1.0a3（预发行，2026-10-08）",
-      "可下载：SC2Miyin-Launcher-0.1.0a3-win64.zip（5.78 MB）",
+      "可下载：RustStar_x64_0.1.0a3.zip（5.78 MB）",
     ];
     const timers = lines.map((line, index) =>
       setTimeout(() => handler(line), 260 * (index + 1)),

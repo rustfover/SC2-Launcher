@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use miyin_core::library::{Library, incremental_patch as patch};
+use ruststar_core::library::{Library, incremental_patch as patch};
 use serde::{Deserialize, Serialize};
 use tauri::State;
 
@@ -97,7 +97,7 @@ impl ConfirmedPatch {
                 if preview.from_version != self.expected_from
                     || preview.existing_bytes != self.expected_backup_bytes
                 {
-                    return Err(miyin_core::Error::PackageRejected(
+                    return Err(ruststar_core::Error::PackageRejected(
                         "当前版本或备份体积已变化，请重新预览补丁。".into(),
                     ));
                 }

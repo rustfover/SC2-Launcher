@@ -1,6 +1,6 @@
-# 弥音增量补丁包 v1（约定）
+# 锈星增量补丁包 v1（约定）
 
-本文件描述增量补丁在制作端、聚合端与安装端之间实际使用的数据约定。实现依据为 `crates/miyin-core/src/dev/patch_workspace/`、`crates/miyin-core/src/library/incremental_patch/`。改动约定时必须同步修改本文件与对应回归测试。
+本文件描述增量补丁在制作端、聚合端与安装端之间实际使用的数据约定。实现依据为 `crates/ruststar-core/src/dev/patch_workspace/`、`crates/ruststar-core/src/library/incremental_patch/`。改动约定时必须同步修改本文件与对应回归测试。
 
 ## 1. 容器与命名
 

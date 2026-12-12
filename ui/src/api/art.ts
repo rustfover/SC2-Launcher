@@ -17,7 +17,7 @@ const ART: Record<string, string> = {
 export const BACKDROP = "/backdrop.jpg";
 export const LOGO = "/campaigns/sc2-logo.png";
 
-/** 弥音立绘（本项目的看板娘）。 */
+/** 锈星立绘（本项目的看板娘）。 */
 export const MIYIN = {
   /** 眨眼比心 —— 封面看板娘。 */
   wink: "/miyin/wink.png",

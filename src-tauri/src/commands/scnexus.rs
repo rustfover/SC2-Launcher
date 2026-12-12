@@ -1,6 +1,6 @@
 //! 星际枢纽（SCNexus）托管检测与转换的命令层。
 //!
-//! 只做「找路径 + 转调 core」：扫描 / 转换的规则都在 miyin_core::hub::scnexus 里
+//! 只做「找路径 + 转调 core」：扫描 / 转换的规则都在 ruststar_core::hub::scnexus 里
 //! （依据见该模块头部的 reference/scnexus 文件:行号）。
 //!
 //! 命中路径的先后：先按参考实现的真实位置找存储目录，再退回「游戏目录 + 默认子目录」。
@@ -11,7 +11,7 @@
 
 use std::path::{Path, PathBuf};
 
-use miyin_core::hub::scnexus::{self, Converted, ScnexusCampaign};
+use ruststar_core::hub::scnexus::{self, Converted, ScnexusCampaign};
 use serde::Deserialize;
 use tauri::State;
 

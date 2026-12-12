@@ -1,15 +1,15 @@
 # 战役自带控制面板（companion launcher）
 
 > 本文定义 **companion v1** 的包契约与启动器生命周期。包格式总览见 [package-format.md](package-format.md)，打包步骤见 [package-authoring.md](package-authoring.md)。
-> 当前版本：`miyin.companion.version = 1`；弥音扩展格式 `miyin.format = 3`。两者独立，companion 不提升 `miyin.format`。
+> 当前版本：`miyin.companion.version = 1`；锈星扩展格式 `miyin.format = 3`。两者独立，companion 不提升 `miyin.format`。
 
 ## 1. 职责边界
 
 | 角色 | 负责 | 不负责 |
 | --- | --- | --- |
 | 发行包 | 提供游戏内容、面板后端、已构建 UI、可选便携运行时 | 安装内容、同步游戏目录、执行安装脚本 |
-| 弥音 | 按 `content.root` 安装内容；校验清单；启动、取消、复用和结束面板进程 | 代替面板写游戏目录；解析面板业务接口 |
-| 面板 | 读取游戏状态、提供本地 HTTP 服务、按需启动游戏 | 写游戏目录、依赖弥音私有 IPC、自行安装内容 |
+| 锈星 | 按 `content.root` 安装内容；校验清单；启动、取消、复用和结束面板进程 | 代替面板写游戏目录；解析面板业务接口 |
+| 面板 | 读取游戏状态、提供本地 HTTP 服务、按需启动游戏 | 写游戏目录、依赖锈星私有 IPC、自行安装内容 |
 
 没有 `miyin.companion` 的普通包照常导入和激活，只是没有控制面板入口。面板不可用不应阻止内容安装；**`content.root` 是安装事实，缺失、非法或越界会阻断安装**。
 
@@ -32,7 +32,7 @@
 └── docs/                  # 说明文件，不参与安装
 ```
 
-**版本目录**是 `metadata.json` 所在目录。从文件夹导入时，若选中的那层只有一个子目录，导入器剥掉该层（最多一层）。压缩包**不是无条件**剥一层：只有第一遍预检读不通（有阻断级问题）且顶层恰好只有一个目录时才兜底重读（`crates/miyin-core/src/campaign/package/mod.rs:325`），正常包不会被重新解释。清单中的所有相对路径都相对**版本目录**，不相对 `package.json` 所在子目录，也不相对 `panel.cwd`。`metadata.json` 的 `miyin.main_map`、`miyin.cover`、`miyin.doc` 也按**导入后的版本目录**写：`content.root` 提升后，其中的地图直接写 `Maps/...`，不要加 `content/` 前缀。
+**版本目录**是 `metadata.json` 所在目录。从文件夹导入时，若选中的那层只有一个子目录，导入器剥掉该层（最多一层）。压缩包**不是无条件**剥一层：只有第一遍预检读不通（有阻断级问题）且顶层恰好只有一个目录时才兜底重读（`crates/ruststar-core/src/campaign/package/mod.rs:325`），正常包不会被重新解释。清单中的所有相对路径都相对**版本目录**，不相对 `package.json` 所在子目录，也不相对 `panel.cwd`。`metadata.json` 的 `miyin.main_map`、`miyin.cover`、`miyin.doc` 也按**导入后的版本目录**写：`content.root` 提升后，其中的地图直接写 `Maps/...`，不要加 `content/` 前缀。
 
 ### 2.1 元数据指针
 
@@ -116,14 +116,14 @@
 
 ### 2.4 面板数据目录
 
-面板的持久数据目录固定为版本目录下的 `.miyin-data/`（`crates/miyin-core/src/library/mod.rs:91`）。规则：
+面板的持久数据目录固定为版本目录下的 `.miyin-data/`（`crates/ruststar-core/src/library/mod.rs:91`）。规则：
 
-1. 弥音在每次导入时创建该目录（`crates/miyin-core/src/library/store.rs:191`）。清单以 `"--data-dir", ".miyin-data"` 指定它：路径项按版本目录校验，目录已存在，静态校验通过；启动时相对路径按 `panel.cwd`（默认版本目录）解析。
+1. 锈星在每次导入时创建该目录（`crates/ruststar-core/src/library/store.rs:191`）。清单以 `"--data-dir", ".miyin-data"` 指定它：路径项按版本目录校验，目录已存在，静态校验通过；启动时相对路径按 `panel.cwd`（默认版本目录）解析。
 2. 面板只把 `Runs/`、`Config/`、日志、缓存这类会写入的内容放在 `.miyin-data/` 下。写在版本目录其它位置的数据会在覆盖更新时随目录一起被替换——这是面板包的契约义务，不是启动器的缺陷。
-3. 覆盖更新（`ImportMode::Overwrite`）整体替换版本目录（`crates/miyin-core/src/library/store.rs:162-180`），但 `.miyin-data/` 会从旧目录搬进新目录保留（`store.rs:182-188`、`keep_panel_data` `store.rs:256`）；搬不动时保留旧目录，不删除用户数据。
+3. 覆盖更新（`ImportMode::Overwrite`）整体替换版本目录（`crates/ruststar-core/src/library/store.rs:162-180`），但 `.miyin-data/` 会从旧目录搬进新目录保留（`store.rs:182-188`、`keep_panel_data` `store.rs:256`）；搬不动时保留旧目录，不删除用户数据。
 4. 「更新」（`replace_variant_with`）先删旧目录、再按新名导入（`store.rs:723-731`），`.miyin-data/` 由 `park_panel_data` / `unpark_panel_data`（`store.rs:268` / `store.rs:285`）跟随；搬不动时数据留在暂存处，仅记一条警告。
 5. 删除版本连同 `.miyin-data/` 一起删除（`store.rs:362-366`）。
-6. 包不得包含 `.miyin-data/`；导出时跳过（`crates/miyin-core/src/library/export/companion.rs:119`）。
+6. 包不得包含 `.miyin-data/`；导出时跳过（`crates/ruststar-core/src/library/export/companion.rs:119`）。
 
 ### 2.5 exe 式自定义启动器（可选）
 
@@ -151,7 +151,7 @@
 
 | 按钮 | 行为 |
 | --- | --- |
-| 打开自定义启动器 | 新建一个我们自己的窗口：顶栏是弥音的，顶栏以下 `SetParent` 收进它原本的窗口，并用 `SetWindowRgn` 把 WebView2 裁到只剩顶栏 |
+| 打开自定义启动器 | 新建一个我们自己的窗口：顶栏是锈星的，顶栏以下 `SetParent` 收进它原本的窗口，并用 `SetWindowRgn` 把 WebView2 裁到只剩顶栏 |
 | 打开独立进程自定义启动器 | 只拉起它自己的进程，不托管、不改父窗口 |
 | 结束启动器子进程 | 结束整棵进程树；托管窗口一起关 |
 
@@ -199,7 +199,7 @@
 
 ## 3. 安装与静态预检
 
-1. 弥音先读取 `metadata.json` 的指针，再读取并严格解析 companion v1 清单。
+1. 锈星先读取 `metadata.json` 的指针，再读取并严格解析 companion v1 清单。
 2. `content.root` 有效时，它优先于普通包的布局推断；只把该目录下的地图和模组作为内容载荷。
 3. 导入先完整保留 `version_root`，再把 `content.root` 下的内容提升为版本根（`content/` 包装消失）；`launcher/`、`runtime/`、清单和元数据留在原相对位置。激活时只把提升后的地图与模组铺进游戏目录。
 4. 静态预检不启动进程。面板版本、清单、UI、运行时或系统要求问题记录在 `PackageInspection.companion_issue?: HealthIssue|null`，并合并进 `issues` 作为警告；`CompanionExtension.error` 保存不可用原因。
@@ -210,7 +210,7 @@
 ## 4. 启动、取消与单飞
 
 1. 只有该版本已激活时才能打开面板；未激活时提示先启用，启动器不代替用户激活。
-2. 弥音在 `127.0.0.1:0` 上取得空闲端口后释放，再把它代入 `{port}`。作者不得写死端口。
+2. 锈星在 `127.0.0.1:0` 上取得空闲端口后释放，再把它代入 `{port}`。作者不得写死端口。
 3. 同一 `campaign_id/variant_id` 的启动是**单飞**：并发的打开请求串行化，后者复用已启动的后端，不重启、不换端口。
 4. 启动期间每 200 ms 请求一次健康检查：HTTP 200 且响应 JSON 满足 `expect` 的对象子集才算就绪。进程提前退出或超时则结束整棵进程树并报错，不自动重试。
 5. 「结束」会同时取消正在启动或已经运行的后端。取消后启动请求返回取消错误，不把进程登记为运行中。
@@ -246,14 +246,14 @@ companion://changed: CompanionRunning[]
 - 面板只许监听 `127.0.0.1`。命令里出现 `0.0.0.0`、`::` 或非回环 `--host` 时拒绝启动。
 - argv 直接传参，永不拼 shell 字符串；路径参数必须位于版本目录内。
 
-Origin 校验是**面板后端**的契约，弥音不会代 panel 解析或转发业务请求。外壳导航 Origin、iframe CSP、Host 与 HTTP Origin 校验是不同层防护，不能互相替代。
+Origin 校验是**面板后端**的契约，锈星不会代 panel 解析或转发业务请求。外壳导航 Origin、iframe CSP、Host 与 HTTP Origin 校验是不同层防护，不能互相替代。
 
 ## 7. 导出保真
 
-- 使用**弥音包格式**导出 companion 版本时，游戏载荷仍平铺到包根；`launcher/`、`Payload/`、`runtime/`、`docs/`、`package.json` 等非载荷资产按版本目录相对路径保留。
+- 使用**锈星包格式**导出 companion 版本时，游戏载荷仍平铺到包根；`launcher/`、`Payload/`、`runtime/`、`docs/`、`package.json` 等非载荷资产按版本目录相对路径保留。
 - 导出器把清单中的 `content.root` 重写为 `"."`，并继续写入 `variant.companion.manifest` 指向的原相对路径；根 `metadata.json` 重新生成 companion 指针。
-- 明确排除载荷源文件、根 `metadata.json` / `metadata.txt`、封面与说明源文件、任意 `.miyin-companion.log`，以及面板数据目录 `.miyin-data/`（`crates/miyin-core/src/library/export/companion.rs:119`）。`Config/`、`Runs/` 和缓存不在排除之列，发行前必须清理或确认；导出器也不扫描文件内容来发现本机绝对路径。
-- companion 资产与载荷、元数据或 `Miyin/` 命名空间重名，或存在文件/目录前缀冲突时，导出报错而不是覆盖或静默去重。
+- 明确排除载荷源文件、根 `metadata.json` / `metadata.txt`、封面与说明源文件、任意 `.miyin-companion.log`，以及面板数据目录 `.miyin-data/`（`crates/ruststar-core/src/library/export/companion.rs:119`）。`Config/`、`Runs/` 和缓存不在排除之列，发行前必须清理或确认；导出器也不扫描文件内容来发现本机绝对路径。
+- companion 资产与载荷、元数据或 `RustStar/` 命名空间重名，或存在文件/目录前缀冲突时，导出报错而不是覆盖或静默去重。
 - **星际枢纽兼容包**不携带 companion 资产，会丢失控制面板；导出预览和报告必须列出该损失，不能静默丢弃。
 - 导出后应重新导入并打开面板验证，确保清单路径、UI 的 `index.html` 和便携运行时仍能解析。
 

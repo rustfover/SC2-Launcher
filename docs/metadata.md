@@ -1,4 +1,4 @@
-# 弥音战役包的 metadata 约定
+# 锈星战役包的 metadata 约定
 
 将 UTF-8 编码的 `metadata.json` 放在包根，与 `Maps/`、`Mods/` 同级。以下是自制战役的示例。
 
@@ -24,20 +24,20 @@
 - 入口地图和文档路径都相对导入后的版本目录，使用 `/` 分隔。绝对路径、盘符和 `..` 不受支持。带控制面板的包按提升 `content.root` 后的目录结构填写路径。
 - CCM 格式仍支持 `metadata.txt`，每行填写一组键值，如 `title=我的战役`、`campaign=custom`、`desc=战役简介`、`doc=docs/攻略.pdf`。两种文件同时存在时优先读取 `metadata.json`。
 
-补丁、封面和控制面板字段见 [包格式规范](https://github.com/SuperQuail/SC2Miyin-Launcher/blob/main/docs/package-format.md)。
+补丁、封面和控制面板字段见 [包格式规范](https://github.com/rustfover/SC2-Launcher/blob/main/docs/package-format.md)。
 
 ## 用命令行制作增量补丁
 
-Windows：从同版本的发行页下载并解压独立 CLI 附件 `miyin-cli-<版本>.zip`。CLI 不在启动器主包中，也不需要先安装启动器。打开 PowerShell，进入 CLI 解压目录，运行 `.\miyin-cli.exe patch --help`。从源码构建可使用 `cargo build --release -p miyin-cli`，产物为 `target/release/miyin-cli.exe`。
+Windows：从同版本的发行页下载并解压独立 CLI 附件 `ruststar-cli-<版本>.zip`。CLI 不在启动器主包中，也不需要先安装启动器。打开 PowerShell，进入 CLI 解压目录，运行 `.\ruststar-cli.exe patch --help`。从源码构建可使用 `cargo build --release -p ruststar-cli`，产物为 `target/release/ruststar-cli.exe`。
 
 下面以解包后的战役目录为例。源目录中的 `Maps/` 与 `Mods/` 对应接收方版本目录中的同名目录。**先用已发布的 1.0.0 内容创建基线，再修改源文件。** 索引和输出目录均放在源目录之外；输出目录须提前创建。
 
 ```powershell
 New-Item -ItemType Directory -Force 'D:/补丁输出' | Out-Null
-.\miyin-cli.exe patch init --source 'D:/战役源' --index 'D:/补丁输出/baseline.json' --mod-name '我的战役' --version 1.0.0 --dir Maps --dir Mods
+.\ruststar-cli.exe patch init --source 'D:/战役源' --index 'D:/补丁输出/baseline.json' --mod-name '我的战役' --version 1.0.0 --dir Maps --dir Mods
 # 将 D:/战役源 更新至 1.1.0，然后预览和导出：
-.\miyin-cli.exe patch preview --index 'D:/补丁输出/baseline.json' --to 1.1.0 --pretty
-.\miyin-cli.exe patch export --index 'D:/补丁输出/baseline.json' --to 1.1.0 --output-dir 'D:/补丁输出'
+.\ruststar-cli.exe patch preview --index 'D:/补丁输出/baseline.json' --to 1.1.0 --pretty
+.\ruststar-cli.exe patch export --index 'D:/补丁输出/baseline.json' --to 1.1.0 --output-dir 'D:/补丁输出'
 ```
 
 - `init` 对所选文件计算 SHA-256，生成基线索引，不覆盖已有索引。可重复指定 `--dir` 或 `--file`，参数为相对源目录的路径，使用 `/`；两项都不指定时跟踪整个源目录。源目录根部的 `.miyinignore` 支持 Git 忽略语法；后来被忽略的文件不会因此变成删除项。
@@ -48,7 +48,7 @@ New-Item -ItemType Directory -Force 'D:/补丁输出' | Out-Null
 
 ## 增量补丁 ZIP（v1）
 
-增量补丁不是完整战役，也不是原来的覆盖层补丁。在弥音的安装页选择补丁 ZIP，然后选择已导入且已停用的战役版本。补丁的 `mod_name` 须匹配该改版的显示名或注册 ID（如完整包的 `miyin.id`），且改版当前版本须是补丁支持的起始版本。安装前可预览写入和删除。需要回退时，在安装阶段保留版本备份，之后可从该版本的详情页回退。
+增量补丁不是完整战役，也不是原来的覆盖层补丁。在锈星的安装页选择补丁 ZIP，然后选择已导入且已停用的战役版本。补丁的 `mod_name` 须匹配该改版的显示名或注册 ID（如完整包的 `miyin.id`），且改版当前版本须是补丁支持的起始版本。安装前可预览写入和删除。需要回退时，在安装阶段保留版本备份，之后可从该版本的详情页回退。
 
 单个补丁在 ZIP 根目录包含 UTF-8 JSON 清单 `miyin-patch.json`：
 

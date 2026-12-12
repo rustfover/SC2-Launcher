@@ -1,6 +1,6 @@
 //! 战役自带控制面板：启动 / 结束面板后端。
 //!
-//! 清单解析、校验与进程树都在 `miyin_core::companion`；这一层只负责「同一个版本只留一个
+//! 清单解析、校验与进程树都在 `ruststar_core::companion`；这一层只负责「同一个版本只留一个
 //! 后端」以及把启动结果交给界面 —— 窗口由前端用 Tauri 的 `WebviewWindow` 打开。
 //!
 //! 后端与窗口**互不绑定**：关掉窗口只是关掉视图，进程照旧跑（下次点卡片直接复用同一个
@@ -13,7 +13,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
-use miyin_core::companion::{self, CompanionProcess};
+use ruststar_core::companion::{self, CompanionProcess};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State, Url, WebviewUrl, WebviewWindowBuilder};
 

@@ -185,10 +185,10 @@ fn download(
 ) -> Result<PathBuf, String> {
     // 代理走系统设置（环境变量 -> Windows 系统代理 -> 直连），和更新模块同一套判断，绝不写死。
     // shortcut: 这里读不到用户自己配的 network.json（那时 Tauri 还没起来），先按默认「自动」选。
-    let settings = miyin_core::update::NetworkSettings::default();
-    let client = miyin_core::update::net::build_client(
-        miyin_core::update::net::detect_proxy(&settings).as_ref(),
-        "miyin-launcher",
+    let settings = ruststar_core::update::NetworkSettings::default();
+    let client = ruststar_core::update::net::build_client(
+        ruststar_core::update::net::detect_proxy(&settings).as_ref(),
+        "ruststar-launcher",
     )
     .map_err(|error| format!("建立下载连接失败：{error}"))?;
 
@@ -354,7 +354,7 @@ fn headless(
 
 fn message_box(text: &str, icon: MESSAGEBOX_STYLE) {
     let text = wide(text);
-    let caption = wide("弥音启动器");
+    let caption = wide("锈星启动器");
     // SAFETY: 两个宽字符串在调用期间存活并以 NUL 结尾；父窗口传 None（还没有窗口）。
     unsafe {
         MessageBoxW(
@@ -441,7 +441,7 @@ fn create_window(
 ) -> Result<HWND, String> {
     // 初始文案（STATIC 的文字要用到调用结束，所以先绑成变量）
     let initial = wide(&describe(&Progress::default()).0);
-    let title = wide("弥音启动器 - 正在补全 WebView2 运行环境");
+    let title = wide("锈星启动器 - 正在补全 WebView2 运行环境");
 
     unsafe {
         // SAFETY: 建窗口与子控件都在当前线程；宽字符串在本作用域内一直活着。
@@ -461,7 +461,7 @@ fn create_window(
             hCursor: LoadCursorW(None, IDC_ARROW).unwrap_or_default(),
             // 系统色背景：不用自己管画刷
             hbrBackground: HBRUSH((COLOR_WINDOW.0 as usize + 1) as *mut c_void),
-            lpszClassName: w!("MiYinWebView2Setup"),
+            lpszClassName: w!("RustStarWebView2Setup"),
             ..Default::default()
         };
         if RegisterClassW(&class) == 0 {
@@ -470,7 +470,7 @@ fn create_window(
 
         let window = CreateWindowExW(
             WINDOW_EX_STYLE::default(),
-            w!("MiYinWebView2Setup"),
+            w!("RustStarWebView2Setup"),
             PCWSTR(title.as_ptr()),
             WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX,
             CW_USEDEFAULT,

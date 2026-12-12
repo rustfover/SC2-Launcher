@@ -2,7 +2,7 @@
 //!
 //! 命令名与参数名是 IPC 契约（前端 `ui/src/api/`），不要改。
 
-use miyin_core::saves as library_saves;
+use ruststar_core::saves as library_saves;
 use tauri::State;
 
 use crate::{AppState, lock_error};
@@ -79,7 +79,7 @@ pub(crate) fn save_into_profile(
 /// 所以别拿槽位的 `active`（那只是最后选中的那个）当「装了没」。
 /// 键的算法和 `saves::isolation_key` 同源，界面别自己拼。
 #[tauri::command(async)]
-pub(crate) fn saves_targets(state: State<'_, AppState>) -> Vec<miyin_core::saves::SaveTarget> {
+pub(crate) fn saves_targets(state: State<'_, AppState>) -> Vec<ruststar_core::saves::SaveTarget> {
     let installation = state
         .installation
         .lock()
@@ -87,11 +87,11 @@ pub(crate) fn saves_targets(state: State<'_, AppState>) -> Vec<miyin_core::saves
         .unwrap_or_default();
     let installed = match installation.as_ref() {
         Some(installation) => {
-            miyin_core::library::activation::enabled_variants(&state.library, installation)
+            ruststar_core::library::activation::enabled_variants(&state.library, installation)
         }
         None => Vec::new(),
     };
-    miyin_core::saves::targets(&state.library, &installed)
+    ruststar_core::saves::targets(&state.library, &installed)
 }
 
 /// 一个存档组里有哪些存档文件（组详情用：可以打开看、挑某一份挪走）。
@@ -101,8 +101,9 @@ pub(crate) fn saves_targets(state: State<'_, AppState>) -> Vec<miyin_core::saves
 pub(crate) fn save_group_files(
     name: String,
     state: State<'_, AppState>,
-) -> Result<Vec<miyin_core::saves::SaveFile>, String> {
-    miyin_core::saves::group_files(state.library.root(), &name).map_err(|error| error.to_string())
+) -> Result<Vec<ruststar_core::saves::SaveFile>, String> {
+    ruststar_core::saves::group_files(state.library.root(), &name)
+        .map_err(|error| error.to_string())
 }
 
 /// 把某一份存档挪到另一个组（= 改它归到哪个战役）。
@@ -116,7 +117,7 @@ pub(crate) fn move_save_file(
     to: String,
     state: State<'_, AppState>,
 ) -> Result<(), String> {
-    miyin_core::saves::move_save_file(state.library.root(), &from, &file, &to)
+    ruststar_core::saves::move_save_file(state.library.root(), &from, &file, &to)
         .map_err(|error| error.to_string())
 }
 
@@ -132,7 +133,7 @@ pub(crate) fn move_save_to_key(
     key: String,
     state: State<'_, AppState>,
 ) -> Result<String, String> {
-    miyin_core::saves::move_save_to_key(state.library.root(), &from, &file, &key)
+    ruststar_core::saves::move_save_to_key(state.library.root(), &from, &file, &key)
         .map_err(|error| error.to_string())
 }
 
@@ -143,7 +144,7 @@ pub(crate) fn move_save_to_key(
 #[tauri::command(async)]
 pub(crate) fn scan_saves(
     state: State<'_, AppState>,
-) -> Result<miyin_core::saves::SaveInventory, String> {
+) -> Result<ruststar_core::saves::SaveInventory, String> {
     let installation = state
         .installation
         .lock()
@@ -153,7 +154,7 @@ pub(crate) fn scan_saves(
         .as_ref()
         .and_then(|installation| installation.documents_root.clone())
         .ok_or_else(|| "未找到星际争霸 II 用户文档目录".to_string())?;
-    Ok(miyin_core::saves::scan(&documents))
+    Ok(ruststar_core::saves::scan(&documents))
 }
 
 /// 现在的存档里有什么 —— **游戏真正读的那几份**：`Documents\StarCraft II\Accounts/<账号>/<地域>/Banks`

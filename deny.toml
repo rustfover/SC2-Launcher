@@ -50,21 +50,21 @@ allow = [
 # 预留：确实需要例外时逐个填 crate 名 + 许可，写明理由。
 exceptions = []
 
-# 本仓库自有 crate（miyin-core / miyin-launcher / miyin-cli）的 Cargo.toml
+# 本仓库自有 crate（ruststar-core / ruststar-launcher / ruststar-cli）的 Cargo.toml
 # 还没有 license 字段，v2 格式下 unlicensed 直接 deny（旧的 unlicensed = "warn"
 # 键已废弃，见 cargo-deny PR #611）。官方迁移方案是 clarify：给无 license 的
 # crate 显式指派许可。本仓库按 MIT 处理；根因修复（给三个 Cargo.toml 补
 # license 字段）涉及改 crates/ 与 src-tauri/Cargo.toml，不在本轮 CI 工位的
 # 文件边界内，留待后续。补上字段后可删除以下 clarify 段。
 [[licenses.clarify]]
-name = "miyin-core"
+name = "ruststar-core"
 expression = "MIT"
 license-files = []
 [[licenses.clarify]]
-name = "miyin-launcher"
+name = "ruststar-launcher"
 expression = "MIT"
 license-files = []
 [[licenses.clarify]]
-name = "miyin-cli"
+name = "ruststar-cli"
 expression = "MIT"
 license-files = []

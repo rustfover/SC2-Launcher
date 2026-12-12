@@ -329,7 +329,7 @@ export interface LauncherApi {
     variantId: string,
     destination: string,
     mergePatches: boolean,
-    /** 不传按弥音格式（兼容旧调用）；补丁导出走 exportPatch。 */
+    /** 不传按锈星格式（兼容旧调用）；补丁导出走 exportPatch。 */
     format?: ExportFormat,
   ): Promise<ExportReport>;
   pickExportPath(defaultName: string): Promise<string | null>;

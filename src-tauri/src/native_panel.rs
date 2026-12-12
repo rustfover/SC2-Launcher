@@ -38,7 +38,7 @@ fn launcher_of(
         PathBuf,
         String,
         PathBuf,
-        miyin_core::companion::CompanionExtension,
+        ruststar_core::companion::CompanionExtension,
     ),
     String,
 > {
@@ -58,7 +58,7 @@ fn launcher_of(
     let root = state.library.slot_dir(campaign_id).join(variant_id);
     // 版本目录里的 metadata.json 只有指针（version / manifest），exe 与 title 是**导入时**
     // 从 package.json 回填进索引的 —— 两处都要看，缺一个就会「按钮在、点了说没有」。
-    let mut extension = miyin_core::companion::read_extension(&root)
+    let mut extension = ruststar_core::companion::read_extension(&root)
         .map_err(|error| error.to_string())?
         .or_else(|| variant.companion.clone())
         .ok_or_else(|| "这个版本没有自带自定义启动器".to_string())?;
@@ -77,7 +77,7 @@ fn launcher_of(
         .exe
         .as_deref()
         .ok_or_else(|| "这个版本没有自带 exe 式自定义启动器".to_string())?;
-    let path = miyin_core::safety::ensure_within(&root, &root.join(relative))
+    let path = ruststar_core::safety::ensure_within(&root, &root.join(relative))
         .map_err(|error| format!("启动器路径无效：{error}"))?;
     if !path.is_file() {
         return Err(format!("找不到启动器：{}", path.display()));
@@ -122,7 +122,7 @@ pub(crate) fn native_launcher_spawn(
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
-    miyin_core::platform::hide_console(&mut command);
+    ruststar_core::platform::hide_console(&mut command);
     let child = command
         .spawn()
         .map_err(|error| format!("启动自定义启动器失败：{error}"))?;
@@ -222,10 +222,10 @@ fn wait_handle(window: &tauri::WebviewWindow) -> Option<isize> {
 /// 启动器自己怎么找游戏（ini 键名、注册表、命令行）不进入我们的代码 —— 作者自己写。
 fn prepare_launch(
     root: &Path,
-    extension: &miyin_core::companion::CompanionExtension,
+    extension: &ruststar_core::companion::CompanionExtension,
     game: Option<&Path>,
 ) -> Vec<(String, String)> {
-    let Ok(manifest) = miyin_core::companion::load_manifest(root, extension) else {
+    let Ok(manifest) = ruststar_core::companion::load_manifest(root, extension) else {
         return Vec::new();
     };
     let sc2 = game.map(|path| path.to_string_lossy().into_owned());
@@ -254,7 +254,7 @@ fn prepare_launch(
             continue;
         }
         let path = root.join(&config.file);
-        match miyin_core::safety::ensure_within(root, &path) {
+        match ruststar_core::safety::ensure_within(root, &path) {
             Ok(path) => write_ini_keys(&path, &set),
             Err(error) => tracing::warn!("清单里的配置文件路径无效：{error}"),
         }
@@ -307,7 +307,7 @@ fn write_ini_keys(path: &Path, set: &[(String, String)]) {
 fn kill_tree(pid: u32) {
     let mut command = Command::new("taskkill");
     command.args(["/PID", &pid.to_string(), "/T", "/F"]);
-    miyin_core::platform::hide_console(&mut command);
+    ruststar_core::platform::hide_console(&mut command);
     let _ = command
         .stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -689,7 +689,7 @@ mod tests {
             }
         });
         std::fs::write(dir.path().join("package.json"), manifest.to_string()).unwrap();
-        let extension = miyin_core::companion::CompanionExtension {
+        let extension = ruststar_core::companion::CompanionExtension {
             version: 1,
             manifest: None,
             error: None,

@@ -11,7 +11,7 @@ use std::process::{Command, Stdio};
 use std::sync::{Mutex, MutexGuard, OnceLock};
 use std::time::{Duration, Instant};
 
-use miyin_core::library::DataPaths;
+use ruststar_core::library::DataPaths;
 
 const VERSION: &str = "2409";
 /// `7z i` 正常几十毫秒就结束；等这么久还没退出就算跑不起来。
@@ -39,7 +39,7 @@ fn log_line(text: &str) {
 fn local_appdata_log() -> Option<PathBuf> {
     std::env::var_os("LOCALAPPDATA").map(|base| {
         PathBuf::from(base)
-            .join("net.miyin.launcher")
+            .join(crate::APP_IDENTIFIER)
             .join("sevenzip-tool.log")
     })
 }
@@ -125,14 +125,14 @@ fn candidates(paths: &DataPaths) -> Vec<PathBuf> {
     if let Some(base) = std::env::var_os("LOCALAPPDATA") {
         list.push(
             PathBuf::from(base)
-                .join("net.miyin.launcher")
+                .join(crate::APP_IDENTIFIER)
                 .join("tools")
                 .join(&suffix),
         );
     }
     list.push(
         std::env::temp_dir()
-            .join("net.miyin.launcher")
+            .join(crate::APP_IDENTIFIER)
             .join("tools")
             .join(&suffix),
     );
@@ -164,7 +164,7 @@ fn prepare() -> Result<PathBuf, String> {
         Ok(console) => {
             // 注册进 core，而不是写环境变量：运行时的「诊断并修复」可能重解到另一个目录，
             // 那时改环境变量是 unsafe（别的线程可能正在读），改注册不是。
-            miyin_core::archive::register_program(&console);
+            ruststar_core::archive::register_program(&console);
             log_line(&format!("内嵌 7-Zip 就绪：{}", console.display()));
             Ok(console)
         }
@@ -175,7 +175,7 @@ fn prepare() -> Result<PathBuf, String> {
             // 三个位置都实测起不来，才退到本机装的 7-Zip：这是「我方这份被拦住」的证据，
             // 不是猜测，所以不算把「程序坏了」伪装成「用户没装 7-Zip」。
             if let Some(console) = system_install().filter(|path| probe(path).is_ok()) {
-                miyin_core::archive::register_program(&console);
+                ruststar_core::archive::register_program(&console);
                 log_line(&format!(
                     "内置 7-Zip 无法启动，改用本机安装的：{}",
                     console.display()
@@ -220,7 +220,7 @@ fn failure_message(errors: &[String]) -> String {
     format!(
         "内置 7-Zip 无法启动，本机也没有可替代的 7-Zip。已尝试的目录：{}。\
          可在「设置 → 可选工具」中选择「诊断修复」重试；若仍失败，需将启动器与数据目录 \
-         miyin_launcher_data 加入安全软件白名单，或安装官方 7-Zip 后使用「修复」使其接管。日志：{}",
+         ruststar_launcher_data 加入安全软件白名单，或安装官方 7-Zip 后使用「修复」使其接管。日志：{}",
         errors.join("；"),
         log_path()
     )
@@ -264,7 +264,7 @@ fn probe(console: &Path) -> Result<PathBuf, String> {
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
-    miyin_core::platform::hide_console(&mut command);
+    ruststar_core::platform::hide_console(&mut command);
     let mut child = command.spawn().map_err(|error| {
         let hint = if size == expected {
             "；文件大小正常，执行可能被安全软件拦截"

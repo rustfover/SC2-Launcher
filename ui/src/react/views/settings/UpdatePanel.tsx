@@ -92,7 +92,7 @@ export function UpdatePanel(props: UpdatePanelProps) {
   }, [network, notify]);
 
   function openRelease(): void {
-    const url = latest?.html_url || "https://github.com/SuperQuail/SC2Miyin-Launcher/releases";
+    const url = latest?.html_url || "https://github.com/rustfover/SC2-Launcher/releases";
     void api.openUrl(url).catch((error) => notify("error", errorText(error)));
   }
 

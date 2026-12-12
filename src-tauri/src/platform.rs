@@ -1,6 +1,6 @@
 //! 平台相关实现：单实例锁、外部浏览器、资源管理器、WebView2 调教、崩溃现场记录。
 //!
-//! 这里只放和具体操作系统打交道的东西，业务规则都在 `miyin-core` / `commands` 里。
+//! 这里只放和具体操作系统打交道的东西，业务规则都在 `ruststar-core` / `commands` 里。
 
 use std::path::{Path, PathBuf};
 
@@ -12,7 +12,7 @@ use crate::{CRASH_LOG, PANIC_QUIET};
 /// 并在操作结果的提示里逐条列出。
 pub(crate) struct AskOnBusy;
 
-impl miyin_core::library::BusyDecision for AskOnBusy {
+impl ruststar_core::library::BusyDecision for AskOnBusy {
     fn on_busy(&mut self, path: &Path, reason: &str) -> bool {
         confirm_continue_after_delete(path, reason)
     }
@@ -94,7 +94,9 @@ pub(crate) fn is_low_integrity() -> bool {
     process_integrity_level().is_some_and(|rid| rid < 0x2000)
 }
 
-/// 单实例：拿一个 `Local\net.miyin.launcher.single` 命名内核对象。
+/// 单实例：拿一个 `Local\<identifier>.single` 命名内核对象（identifier 见 lib.rs 的
+/// [`crate::APP_IDENTIFIER`]，与 tauri.conf.json 同源；锁名跟着 identifier 走，
+/// 改 identifier 时这里也要同步 —— 改完旧版与新版可以并存，属预期行为）。
 ///
 /// 返回 true = 拿到锁，可以继续启动；false = 已经有启动器在跑。
 /// 句柄**故意不关**（Windows 句柄不随变量销毁而关闭，进程退出时系统回收）——
@@ -111,7 +113,9 @@ pub(crate) fn claim_single_instance() -> bool {
     // 「已有实例」分支用完立刻关掉。
     unsafe {
         SetLastError(WIN32_ERROR(0));
-        if let Ok(handle) = CreateMutexW(None, true, w!("Local\\net.miyin.launcher.single")) {
+        if let Ok(handle) =
+            CreateMutexW(None, true, w!("Local\\io.github.rustfover.ruststar.single"))
+        {
             if GetLastError() == ERROR_ALREADY_EXISTS {
                 let _ = CloseHandle(handle);
                 return false;
@@ -123,7 +127,12 @@ pub(crate) fn claim_single_instance() -> bool {
 
         // CreateMutexW 用不了（极老系统 / 受限沙箱）时退回事件对象
         SetLastError(WIN32_ERROR(0));
-        match CreateEventW(None, false, false, w!("Local\\net.miyin.launcher.single")) {
+        match CreateEventW(
+            None,
+            false,
+            false,
+            w!("Local\\io.github.rustfover.ruststar.single"),
+        ) {
             Ok(handle) => {
                 if GetLastError() == ERROR_ALREADY_EXISTS {
                     let _ = CloseHandle(handle);
@@ -157,7 +166,7 @@ pub(crate) fn focus_existing_window() -> bool {
 
     // SAFETY: 窗口标题是静态 NUL 结尾字符串；拿到的 HWND 只用来显示 / 置前。
     unsafe {
-        let Ok(window) = FindWindowW(None, w!("弥音启动器")) else {
+        let Ok(window) = FindWindowW(None, w!("锈星启动器")) else {
             return false;
         };
         let _ = ShowWindow(window, SW_RESTORE);
@@ -177,7 +186,7 @@ pub(crate) fn focus_existing_window() -> bool {
 pub(crate) fn notify_already_running() {
     rfd::MessageDialog::new()
         .set_level(rfd::MessageLevel::Info)
-        .set_title("弥音启动器")
+        .set_title("锈星启动器")
         .set_description("启动器已在运行。\n\n若未看到其窗口，请在任务栏中查找。")
         .set_buttons(rfd::MessageButtons::Ok)
         .show();
@@ -323,7 +332,7 @@ fn crash_log_paths() -> Vec<PathBuf> {
     paths
 }
 
-/// 往数据根 `logs/`（不可写时退到 exe 同级）的 `miyin-crash.log` 追加一段现场。
+/// 往数据根 `logs/`（不可写时退到 exe 同级）的 `ruststar-crash.log` 追加一段现场。
 /// 写不进去就算了 —— 这里**绝不能**再出事。
 fn append_crash_log(text: &str) {
     let at = std::time::SystemTime::now()
@@ -358,7 +367,7 @@ pub(crate) fn fatal_dialog(text: &str) {
     use windows::core::HSTRING;
 
     let text = HSTRING::from(text);
-    let caption = HSTRING::from("弥音启动器");
+    let caption = HSTRING::from("锈星启动器");
     // SAFETY: 纯 Win32 调用，窗口句柄为空；失败也不影响调用方的退出流程。
     unsafe {
         let _ = MessageBoxW(None, &text, &caption, MB_OK | MB_ICONERROR);
@@ -404,7 +413,7 @@ pub(crate) fn install_crash_hook() {
         }
         rfd::MessageDialog::new()
             .set_level(rfd::MessageLevel::Error)
-            .set_title("弥音启动器发生错误")
+            .set_title("锈星启动器发生错误")
             .set_description(format!(
                 "启动器遇到未处理的错误。详细信息已写入数据目录 logs 下的 {CRASH_LOG}\
                  （数据目录不可写时写入程序目录）；\n\

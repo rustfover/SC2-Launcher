@@ -11,7 +11,7 @@
       { "type": "paragraph", "spans": [{ "text": "出于各方面原因与现实考量，我决定自即日起，正式暂停对本启动器的更新与日常维护。" }] },
       { "type": "paragraph", "spans": [
         { "text": "本项目已在 " },
-        { "text": "GitHub", "href": "https://github.com/SuperQuail/SC2Miyin-Launcher" },
+        { "text": "GitHub", "href": "https://github.com/rustfover/SC2-Launcher" },
         { "text": " 上基于 MIT 协议完全开源。如果有需要，大家可以自由 Fork、修改并任意发布属于你们的改版，后续所有代码成果均归改版作者所有。" }
       ] },
       { "type": "paragraph", "spans": [{ "text": "不过，总会有更出色的软件诞生，也一定会涌现出更加专业、负责任的开发者，未来总是会越来越好的。" }] },

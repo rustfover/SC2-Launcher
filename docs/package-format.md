@@ -1,11 +1,11 @@
-# 弥音战役包 / 补丁包格式
+# 锈星战役包 / 补丁包格式
 
 > 本文是包作者与启动器实现之间的唯一格式契约。
 > 当前 **`miyin.format = 3`**；战役自带控制面板使用独立的 **companion v1**，详见 [companion-launcher.md](companion-launcher.md)。
 
 ## 1. 基本约定
 
-- 兼容 CCM 与星际枢纽标准包的既有内容；弥音扩展放在 `miyin` 命名空间。
+- 兼容 CCM 与星际枢纽标准包的既有内容；锈星扩展放在 `miyin` 命名空间。
 - 压缩包与目录都可导入。zip、7z、rar、tar、cpio 等统一由内置 7-Zip 读取；加密包显式传密码。
 - 条目名含 `..`、绝对路径、盘符或 UNC 时拒绝；解压上限为 8 GiB、100000 个条目。
 - 元数据优先按 UTF-8 解码，失败退回 GBK。
@@ -63,7 +63,7 @@
 - `metadata.txt` 只声明包身份，不把内容边界硬切成元数据所在目录。
 - 多份元数据取最浅，同层按路径排序并给出 `MULTIPLE_METADATA` 警告；载荷目录树里的 `metadata.txt` 不算包元数据。
 - 内容根下直接有 `Mods/` 时视为游戏目录镜像；与它并列的作者目录相对 `Maps/`，结构必须保留。
-- `Miyin/` 是启动器附加数据，不是游戏载荷。
+- `RustStar/` 是启动器附加数据，不是游戏载荷。
 - 布局无法确定时给出 `CONTENT_OUTSIDE_METADATA` / `MULTI_ROOT` 等警告，不静默猜装。
 
 ### 3.1 companion 包的 content.root
@@ -144,7 +144,7 @@ companion 包不要用 `overrides` 搬动 `launcher/` 或 `runtime/`；它们通
 
 ## 8. 导出
 
-### 8.1 普通弥音包
+### 8.1 普通锈星包
 
 默认导出形状：
 
@@ -153,7 +153,7 @@ companion 包不要用 `overrides` 搬动 `launcher/` 或 `runtime/`；它们通
 ├── metadata.txt
 ├── metadata.json
 ├── 平铺的地图与模组
-└── Miyin/
+└── RustStar/
     ├── metadata.json
     ├── cover.png
     ├── 说明.pdf
@@ -161,17 +161,17 @@ companion 包不要用 `overrides` 搬动 `launcher/` 或 `runtime/`；它们通
     └── patches/…
 ```
 
-CCM 可读取根目录 `metadata.txt` 与平铺载荷；`Miyin/` 对 CCM 透明。补丁原件和绑定信息保留，导入后可继续单独开关。
+CCM 可读取根目录 `metadata.txt` 与平铺载荷；`RustStar/` 对 CCM 透明。补丁原件和绑定信息保留，导入后可继续单独开关。
 
 ### 8.2 companion 包保真
 
-companion 版本使用弥音格式导出时，载荷平铺到包根；`launcher/`、`Payload/`、`runtime/`、`docs/` 和清单等非载荷资产按版本目录相对路径保留。清单中的 `content.root` 重写为 `"."`，所有路径仍相对版本目录。
+companion 版本使用锈星格式导出时，载荷平铺到包根；`launcher/`、`Payload/`、`runtime/`、`docs/` 和清单等非载荷资产按版本目录相对路径保留。清单中的 `content.root` 重写为 `"."`，所有路径仍相对版本目录。
 
 导出明确排除载荷源、根元数据、封面/说明源和 `.miyin-companion.log`。`Config/`、`Runs/`、缓存不会自动排除，发行前须清理或确认；资产冲突时导出失败而非覆盖。星际枢纽兼容包不携带 companion，预览必须列出控制面板损失。
 
 ### 8.3 兼容包
 
-星际枢纽兼容包按 SCNexus 标准 schema 写出 `metadata.json`，内容按 `Maps/**`、`Mods/**` 保留。补丁绑定、封面、说明、勾选配置、自制战役语义和 companion 等弥音专属内容可能丢失，必须在预览中逐项说明。
+星际枢纽兼容包按 SCNexus 标准 schema 写出 `metadata.json`，内容按 `Maps/**`、`Mods/**` 保留。补丁绑定、封面、说明、勾选配置、自制战役语义和 companion 等锈星专属内容可能丢失，必须在预览中逐项说明。
 
 ## 9. 安全与版本
 

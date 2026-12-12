@@ -1,8 +1,8 @@
-//! 助手的操作白名单：JSON 参数 -> miyin-core 的写函数。
+//! 助手的操作白名单：JSON 参数 -> ruststar-core 的写函数。
 //!
 //! 这里是提权进程里唯一会动磁盘的地方，所以两条规矩写死：
 //! 1. op 必须在白名单里（[OPS]），其余一律「未知操作」；
-//! 2. **根目录自己再验一遍** —— 数据根必须是「游戏目录同级 / miyin_launcher_data」，
+//! 2. **根目录自己再验一遍** —— 数据根必须是「游戏目录同级 / ruststar_launcher_data」，
 //!    包来源路径必须是真实存在的绝对路径、且不在系统目录里。核心库的写盘闸门
 //!    管游戏目录内部，这里管「调用方有没有骗我们换根」。
 //!
@@ -12,12 +12,12 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use miyin_core::campaign::package;
-use miyin_core::library::{
+use ruststar_core::campaign::package;
+use ruststar_core::library::{
     self, DATA_DIR_NAME, DataPaths, ImportMode, Library, ModChanges, Replaced, VariantChanges,
     find_target_for_package_with_password, merge, mods,
 };
-use miyin_core::sc2::{DiscoverySource, Installation};
+use ruststar_core::sc2::{DiscoverySource, Installation};
 use serde::Serialize;
 use serde_json::Value;
 
@@ -420,7 +420,7 @@ fn mod_mode(args: &Value, key: &str) -> Result<mods::ModImportMode, String> {
 }
 
 /// 把核心库的 Result 换成 JSON。
-fn value<T: Serialize>(result: miyin_core::Result<T>) -> Result<Value, String> {
+fn value<T: Serialize>(result: ruststar_core::Result<T>) -> Result<Value, String> {
     let value = result.map_err(|error| error.to_string())?;
     serde_json::to_value(value).map_err(|error| format!("结果序列化失败：{error}"))
 }
@@ -436,7 +436,7 @@ fn source(args: &Value, key: &str) -> Result<PathBuf, String> {
         return Err(format!("{key} 必须是绝对路径：{}", raw.display()));
     }
     // 先解析再判目录：用符号链接把系统目录绕回白名单的路子走不通
-    let resolved = miyin_core::safety::resolve(&raw)
+    let resolved = ruststar_core::safety::resolve(&raw)
         .map_err(|error| format!("{key} 路径不合法（{}）：{error}", raw.display()))?;
     if !resolved.exists() {
         return Err(format!("未找到 {key}：{}", resolved.display()));
@@ -468,7 +468,7 @@ fn system_locations() -> Vec<PathBuf> {
     roots
 }
 
-/// 合并的旧数据根：绝对路径、目录名必须是 data / miyin_launcher_data。
+/// 合并的旧数据根：绝对路径、目录名必须是 data / ruststar_launcher_data。
 ///
 /// 核心库的 `merge::apply` 会从它搬版本目录、并在搬空后删掉它；管理员进程里
 /// 不能接受一个调用方随手指的空目录（那等于「删任意目录」通道）。
@@ -493,8 +493,8 @@ fn merge_local(
     }
     // 临时目录里的短路径（RUNNER~1）和长路径指的是同一个目录；比较前统一解析，
     // 否则「当前数据根里面」的路径会被误判成外部目录。
-    let target = miyin_core::safety::resolve(target).unwrap_or_else(|_| target.to_path_buf());
-    let game_root = miyin_core::safety::resolve(&installation.root)
+    let target = ruststar_core::safety::resolve(target).unwrap_or_else(|_| target.to_path_buf());
+    let game_root = ruststar_core::safety::resolve(&installation.root)
         .unwrap_or_else(|_| installation.root.clone());
     if same_path(&local, &target) || within(&local, &target) || within(&local, &game_root) {
         return Err(format!(
@@ -552,7 +552,7 @@ fn within(target: &Path, root: &Path) -> bool {
 /// 两个路径是不是同一个（先解析符号链接，再按 Windows 的大小写不敏感比）。
 fn same_path(left: &Path, right: &Path) -> bool {
     let normalize = |path: &Path| {
-        miyin_core::safety::resolve(path)
+        ruststar_core::safety::resolve(path)
             .unwrap_or_else(|_| path.to_path_buf())
             .to_string_lossy()
             .to_lowercase()
@@ -642,7 +642,7 @@ mod tests {
     #[test]
     fn context_rejects_relative_roots() {
         let error = Context::load(&serde_json::json!({
-            "dataRoot": "miyin_launcher_data",
+            "dataRoot": "ruststar_launcher_data",
             "gameRoot": ".",
         }))
         .expect_err("相对路径必须被拒");

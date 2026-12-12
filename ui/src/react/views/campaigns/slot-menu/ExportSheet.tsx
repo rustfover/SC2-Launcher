@@ -9,7 +9,7 @@ import "./scnexus.css";
 /**
  * 导出向导（替换原来 SlotMenu 上直接点「导出」的做法）。
  *
- * 第一步选格式：弥音包（完整保真）/ 星际枢纽兼容包。两种格式都先预检并列出损失，
+ * 第一步选格式：锈星包（完整保真）/ 星际枢纽兼容包。两种格式都先预检并列出损失，
  * 再选「包含补丁」，最后才选保存位置 —— 不在用户没看见代价之前写文件。
  */
 export function ExportSheet({
@@ -70,7 +70,7 @@ export function ExportSheet({
   const blocked =
     checking || previewError !== null || (previewReady && preview !== null && !preview.supported);
   const losses = previewReady ? (preview?.losses ?? []) : [];
-  const formatName = format === "miyin" ? "弥音包" : "星际枢纽包";
+  const formatName = format === "miyin" ? "锈星包" : "星际枢纽包";
 
   async function runExport(): Promise<void> {
     if (blocked || exporting) return;
@@ -122,7 +122,7 @@ export function ExportSheet({
           onClick={() => setFormat("miyin")}
         >
           <span className="export-format__head">
-            <span className="export-format__title">弥音包格式</span>
+            <span className="export-format__title">锈星包格式</span>
             <span className="export-format__tag">推荐</span>
           </span>
           <span className="export-format__desc">
@@ -163,7 +163,7 @@ export function ExportSheet({
         </span>
       </label>
 
-      {/* 丢失清单只在星际枢纽格式下有意义（弥音包保真）；预检出错时两种格式都要看到原因。 */}
+      {/* 丢失清单只在星际枢纽格式下有意义（锈星包保真）；预检出错时两种格式都要看到原因。 */}
       {(format === "scnexus" || previewError !== null) && (
         <div className="export-losses">
           <p className="export-losses__title">以下内容不会进入{formatName}：</p>

@@ -93,7 +93,7 @@ const preview = (supported: boolean): ExportPreview => ({
 });
 
 describe("导出向导", () => {
-  it("默认预检弥音包格式；弥音包保真，不显示丢失清单", async () => {
+  it("默认预检锈星包格式；锈星包保真，不显示丢失清单", async () => {
     vi.mocked(api.previewExportVariant).mockResolvedValue(preview(true));
     await mount();
     await act(async () => {
@@ -101,9 +101,9 @@ describe("导出向导", () => {
     });
 
     expect(document.querySelector(".export-losses")).toBeNull();
-    expect(document.querySelector(".export-format--on")?.textContent).toContain("弥音包格式");
+    expect(document.querySelector(".export-format--on")?.textContent).toContain("锈星包格式");
     expect(vi.mocked(api.previewExportVariant)).toHaveBeenCalledWith("wol", "v1", true, "miyin");
-    expect(document.querySelector(".sheet__title")?.textContent).toContain("弥音包");
+    expect(document.querySelector(".sheet__title")?.textContent).toContain("锈星包");
   });
 
   it("切到星际枢纽格式后先预检，把会丢的内容逐条列出来", async () => {
@@ -127,7 +127,7 @@ describe("导出向导", () => {
     expect(document.querySelector<HTMLButtonElement>(".sheet__actions .btn-primary")?.disabled).toBe(false);
   });
 
-  it("弥音包预检失败时，导出按钮同样被拦下", async () => {
+  it("锈星包预检失败时，导出按钮同样被拦下", async () => {
     vi.mocked(api.previewExportVariant).mockRejectedValue(new Error("无法读取包内文件"));
     await mount();
     await act(async () => {

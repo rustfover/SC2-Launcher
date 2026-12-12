@@ -1,4 +1,4 @@
-# SC2Miyin Launcher · 弥音启动器
+# RustStar Launcher · 锈星启动器
 
 > 用 Rust 写的《星际争霸 II》**战役与补丁管理器**。产品形态借鉴 [HMCL](https://github.com/HMCL-dev/HMCL) 的「启动器即管理中心」思路。
 
@@ -31,7 +31,7 @@
   没声明的只能手动挂（这是现实里的常态）。
 - 💾 **省空间且可恢复** —— 补丁全程只存一份；铺进游戏的文件全部记账，撤下即还原。
   最坏情况是「多留几个文件」，而不是「官方战役没了」。
-- 📤 **导出 CCM 兼容包** —— 我们自己的数据全放在 `Miyin/` 子目录里，
+- 📤 **导出 CCM 兼容包** —— 我们自己的数据全放在 `RustStar/` 子目录里，
   CCM 读不到也不冲突；可以把补丁一起带走。
 - ✏️ **元数据可编辑** —— 名称 / 作者 / 注册 ID / 描述都能改，只改启动器记录，不动包内容。
 - 🎨 界面参考 HMCL 的视觉语言（Material 3 + 蓝色主色 + 大圆角卡片）。
@@ -39,9 +39,9 @@
 ## 快速开始
 
 从 [Releases](https://github.com/rustfover/SC2-Launcher/releases) 下载
-`SC2Miyin-Launcher-<版本>-win64.zip`，解压到普通文件夹后双击 `SC2Miyin-Launcher.exe`。
+`RustStar-<版本>-win64.zip`，解压到普通文件夹后双击 `RustStar.exe`。
 
-- **免安装**，绿色版压缩包包含启动器和 [metadata 编写约定](docs/metadata.md)。战役库默认位于星际争霸 II 安装目录同级的 `miyin_launcher_data/`。
+- **免安装**，绿色版压缩包包含启动器和 [metadata 编写约定](docs/metadata.md)。战役库默认位于星际争霸 II 安装目录同级的 `ruststar_data/`。
 - 首次启动会自动从注册表找星际争霸 II；找不到就在「设置」里手动指定游戏根目录。
 - **升级只替换 exe**。默认检查正式版。如需测试版，在「设置 → 更新」勾选「接收预发行版本」，再点「保存网络设置」。
 - 直接把压缩包**拖进窗口**也能导入。地图和模组支持单文件及组件目录两种形态。通过对应页面的「从文件夹导入…」可选择整个 `.SC2Map` 或 `.SC2Mod` 目录。
@@ -54,15 +54,15 @@ pnpm -C ui install
 pnpm -C ui build
 
 # 桌面版（release 必须带 custom-protocol，否则不会内嵌前端）
-cargo build --release -p miyin-launcher --features custom-protocol
-# 产物：target/release/SC2Miyin Launcher.exe
+cargo build --release -p ruststar-launcher --features custom-protocol
+# 产物：target/release/RustStar.exe
 ```
 
 调试运行需要先起 dev server（debug 版连 `http://localhost:5183`）：
 
 ```bash
 pnpm -C ui dev            # 另开一个终端
-cargo run -p miyin-launcher
+cargo run -p ruststar-launcher
 ```
 
 只跑前端（浏览器演示模式，自带示例数据，不需要桌面壳）：
@@ -100,7 +100,7 @@ CI 会拿 `docs/release-notes/v0.1.0a7.md` 当 Release 正文 —— 名字对�
 ## 项目结构
 
 ```text
-crates/miyin-core/     领域核心：不含任何 GUI 依赖
+crates/ruststar-core/     领域核心：不含任何 GUI 依赖
   sc2/                 安装发现（注册表 / .build.info）
   campaign/            包格式：元数据、预检、归属判定、任意打包形式
   library/             战役库：多版本、补丁合成、启用回滚、导出
@@ -109,7 +109,7 @@ ui/                    React 18 + TypeScript 前端
 docs/                  格式规范与发行说明
 ```
 
-**依赖方向不可违反**：`miyin-core` ← `src-tauri` ← `ui`。
+**依赖方向不可违反**：`ruststar-core` ← `src-tauri` ← `ui`。
 核心层不依赖 GUI、不弹窗、不自己去读配置目录。
 
 ## 文档
@@ -125,7 +125,7 @@ docs/                  格式规范与发行说明
 代码以 [MIT](LICENSE) 授权。
 
 ⚠️ **仓库内不含任何游戏版权资源**。`ui/public/campaigns/` 下的战役 key art 与
-主 Logo 是 Blizzard 版权素材，仅作**标识性使用**；弥音立绘由项目作者提供。
+主 Logo 是 Blizzard 版权素材，仅作**标识性使用**；锈星立绘由项目作者提供。
 详见 [ui/public/NOTICE.md](ui/public/NOTICE.md)。公开发布前请自行复核这部分的权利风险。
 
 本项目不提供、不分发游戏本体，不绕过任何授权校验，也不内置盗版资源站。

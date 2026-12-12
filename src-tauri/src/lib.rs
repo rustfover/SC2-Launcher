@@ -1,16 +1,16 @@
-//! 弥音启动器 Tauri 后端。
+//! 锈星启动器 Tauri 后端。
 //!
-//! 这一层**只做三件事**：持有配置与状态、把命令转发给 `miyin-core`、
-//! 把领域错误转成可以展示的字符串。所有业务规则都在 `miyin-core` 里
+//! 这一层**只做三件事**：持有配置与状态、把命令转发给 `ruststar-core`、
+//! 把领域错误转成可以展示的字符串。所有业务规则都在 `ruststar-core` 里
 //! （见 `AGENTS.md` 的依赖方向约定）。
 
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 
-use miyin_core::library::{DataPaths, Library};
-use miyin_core::sc2::{DiscoverySource, Installation};
-use miyin_core::update::apply::Staged;
-use miyin_core::update::net::NetworkSettings;
+use ruststar_core::library::{DataPaths, Library};
+use ruststar_core::sc2::{DiscoverySource, Installation};
+use ruststar_core::update::apply::Staged;
+use ruststar_core::update::net::NetworkSettings;
 use serde::{Deserialize, Serialize};
 use tauri::{Emitter, Manager, State};
 
@@ -21,7 +21,7 @@ use platform::{install_crash_hook, panic_text};
 
 // 命令层按领域拆到 commands/，平台相关实现拆到 platform.rs —— 这里只留状态与启动。
 mod commands;
-// 全局日志订阅器（tracing 落 <数据根>/logs/miyin-launcher.log）—— 只在这层初始化
+// 全局日志订阅器（tracing 落 <数据根>/logs/ruststar-launcher.log）—— 只在这层初始化
 mod logging;
 mod platform;
 // 内嵌 7-Zip（导入解压 + 「解压工具」窗口）
@@ -40,21 +40,32 @@ struct Config {
     /// 用户手动指定的游戏根目录。
     game_root: Option<PathBuf>,
     /// 用户指定的数据目录（战役库 / 工具 / 日志 / 临时文件都在这下面）。
-    /// 不填 = 老规矩：游戏安装目录同级的 `miyin_launcher_data`。
+    /// 不填 = 老规矩：游戏安装目录同级的 `ruststar_launcher_data`。
     data_root: Option<PathBuf>,
 }
+
+/// 当前 identifier（与 `tauri.conf.json` 保持一致）。
+///
+/// Tauri 的 `app_config_dir()` 和 WebView2 的 user data folder 都由它派生：
+/// 这两个位置在配置读取不到 Tauri 路径时按同一规则手工拼，字符串必须同源 ——
+/// 改 identifier 时改这里 + tauri.conf.json 两处即可。
+pub(crate) const APP_IDENTIFIER: &str = "io.github.rustfover.ruststar";
+
+/// 旧品牌时期的 identifier：只作为迁移源目录名保留在迁移逻辑里（见
+/// [`migrate_legacy_config`] / [`migrate_legacy_webview_data`]），其余地方禁止再引用。
+const LEGACY_IDENTIFIER: &str = "net.miyin.launcher";
 
 /// 应用运行期状态。
 /// 网络设置的落盘文件名（与既有配置放在同一目录）。
 const NETWORK_FILE: &str = "network.json";
 
 /// panic 现场记录的位置（exe 同级）。release 没有控制台，用户报障只能靠它。
-pub(crate) const CRASH_LOG: &str = "miyin-crash.log";
+pub(crate) const CRASH_LOG: &str = "ruststar-crash.log";
 
 pub(crate) struct AppState {
     installation: Mutex<Option<Installation>>,
     /// 启动时算好的合并案（有冲突时才留给界面问）—— 见 library::merge。
-    merge_plan: Mutex<Option<miyin_core::library::merge::MergePlan>>,
+    merge_plan: Mutex<Option<ruststar_core::library::merge::MergePlan>>,
     config_path: Mutex<Option<PathBuf>>,
     /// 战役库：存放玩家导入的各个版本（与游戏目录解耦）。
     library: Library,
@@ -100,7 +111,12 @@ impl AppState {
     ///
     /// 安装位置和数据根在 [`run`] 里就已经定好了（要先把旧配置 / 注册表 / 用户手选跑完，
     /// 还要把旧 `data/` 搬过来）—— 这里不再自己 resolve，免得两条路各说各话。
-    fn bootstrap(installation: Installation, paths: DataPaths, config_path: PathBuf) -> Self {
+    fn bootstrap(
+        installation: Installation,
+        paths: DataPaths,
+        config_path: PathBuf,
+        migration_error: Option<String>,
+    ) -> Self {
         let data_root = paths.root.clone();
         // 网络设置与既有配置放同一目录
         let network_path = config_path
@@ -114,6 +130,11 @@ impl AppState {
 
         let library = Library::new(data_root);
 
+        // 数据根迁移失败（旧数据没搬进来）也要让界面知道：复用 take_mount_warnings
+        // 这条现成通道，前端启动完一次取走；ERROR 级日志已在 [`run`] 里落过，这里不重复。
+        let migration_warning =
+            migration_error.map(|error| format!("数据迁移未完成，旧数据没有搬入：{error}"));
+
         // **启动时自动挂载模组**：用户不该为了「重装过 / Mods 被删过 / 上次没铺完」
         // 再去点一次启用。失败不拦启动 —— 但也不能静默：release 没有控制台，
         // 提示要落日志（见 [`logging`]），前端启动完用 [`take_mount_warnings`] 取一次。
@@ -121,20 +142,20 @@ impl AppState {
         let mut mount_warnings: Vec<String> = Vec::new();
         {
             let installation = &installation;
-            match miyin_core::library::activation::sync_mods(&library, installation) {
+            match ruststar_core::library::activation::sync_mods(&library, installation) {
                 Ok(warnings) => mount_warnings.extend(warnings),
                 Err(error) => mount_warnings.push(format!("模组自动挂载失败：{error}")),
             }
-            if let Err(error) = miyin_core::library::mods::sync(library.root(), installation) {
+            if let Err(error) = ruststar_core::library::mods::sync(library.root(), installation) {
                 mount_warnings.push(format!("独立模组同步失败：{error}"));
             }
             // 安装清单坏了要让人知道：否则它会以「空清单」的样子出现，
             // 用户看到的是界面说「没装」、游戏目录里却躺着一堆我们放的文件。
-            if let Some(message) = miyin_core::library::Manifest::health(library.root()) {
+            if let Some(message) = ruststar_core::library::Manifest::health(library.root()) {
                 mount_warnings.push(message);
             }
             // 已启用的版本文件不全（重装过游戏 / 用户手清过目录）：只提示，不自动铺地图
-            mount_warnings.extend(miyin_core::library::activation::incomplete_installation(
+            mount_warnings.extend(ruststar_core::library::activation::incomplete_installation(
                 &library,
                 installation,
             ));
@@ -158,7 +179,12 @@ impl AppState {
             network: Mutex::new(network),
             network_path,
             staged: Mutex::new(None),
-            mount_warnings: Mutex::new(mount_warnings),
+            mount_warnings: Mutex::new(
+                migration_warning
+                    .into_iter()
+                    .chain(mount_warnings)
+                    .collect(),
+            ),
             dev_cancel: std::sync::atomic::AtomicBool::new(false),
             companion: commands::companion::CompanionPanel::default(),
         }
@@ -201,9 +227,9 @@ pub(crate) fn lock_error<T>(_: PoisonError<T>) -> String {
 ///
 /// 「文件被占用」走到这里，说明用户在对话框里选了「取消」：错误本身仍带着
 /// 文件路径与（启用时）回滚结果，前面补一句说明即可。
-pub(crate) fn decision_error(error: miyin_core::Error) -> String {
+pub(crate) fn decision_error(error: ruststar_core::Error) -> String {
     match error {
-        miyin_core::Error::FileBusy { .. } => format!("已取消本次操作。{error}"),
+        ruststar_core::Error::FileBusy { .. } => format!("已取消本次操作。{error}"),
         other => other.to_string(),
     }
 }
@@ -219,7 +245,7 @@ pub(crate) fn installed_target(
     installation: &Installation,
     library_path: &Path,
 ) -> Result<Option<PathBuf>, String> {
-    miyin_core::library::Manifest::load(state.library.root())
+    ruststar_core::library::Manifest::load(state.library.root())
         .target_of(state.library.root(), installation, library_path)
         .map_err(|error| error.to_string())
 }
@@ -282,11 +308,138 @@ fn mark_boot_failed(app: &tauri::AppHandle, text: String) {
     *slot = Some(text);
 }
 
-/// 配置目录：`%APPDATA%\net.miyin.launcher`（即 Tauri 的 `app_config_dir()`）。
+/// 配置目录：`%APPDATA%\<identifier>`（即 Tauri 的 `app_config_dir()`）。
 ///
-/// 解析安装发生在 Tauri 起来之前，那会儿拿不到 `app.path()`，所以按同一位置自己拼。
+/// 解析安装发生在 Tauri 起来之前，那会儿拿不到 `app.path()`，所以按同一位置自己拼；
+/// identifier 用 [`APP_IDENTIFIER`]，与 tauri.conf.json 保持同源。
 fn config_dir() -> Option<PathBuf> {
-    std::env::var_os("APPDATA").map(|dir| PathBuf::from(dir).join("net.miyin.launcher"))
+    std::env::var_os("APPDATA").map(|dir| PathBuf::from(dir).join(APP_IDENTIFIER))
+}
+
+/// 旧 identifier 名下的配置目录（迁移源，见 [`migrate_legacy_config`]）。
+fn legacy_config_dir() -> Option<PathBuf> {
+    std::env::var_os("APPDATA").map(|dir| PathBuf::from(dir).join(LEGACY_IDENTIFIER))
+}
+
+/// 一次性迁移旧 identifier 目录下的设置文件（`config.json` / `network.json` 等）。
+///
+/// `app_config_dir()` 同样由 identifier 派生：identifier 一改，游戏根路径、数据根、
+/// 网络设置就「留在旧目录里」读不到了。必须在解析安装**之前**（也就是
+/// [`resolve_installation_and_root`] 读 `config.json` 之前）把旧目录的设置搬过来：
+/// - 新目录已有 `config.json`（迁移过 / 本来就是全新装）→ 不做任何事，天然幂等；
+/// - 旧目录不存在 → 没什么可迁，安静返回（新装用户是常态）；
+/// - 拷贝失败 → 不拦启动，设置丢了可以到设置页重选。
+///
+/// 返回（成功说明 / 失败说明），空串 = 无。此刻日志订阅器还没初始化（日志目录
+/// 依赖 config 里 data_root 的解析），说明带回去等 `logging::init` 之后再落盘 ——
+/// 与 [`resolve_installation_and_root`] 的迁移说明同一套路。
+fn migrate_legacy_config() -> (String, String) {
+    let Some(new_dir) = config_dir() else {
+        return (String::new(), String::new());
+    };
+    let Some(old_dir) = legacy_config_dir() else {
+        return (String::new(), String::new());
+    };
+    migrate_config_files(&old_dir, &new_dir)
+}
+
+/// [`migrate_legacy_config`] 的主体：脱离环境变量可测（见 tests 模块）。
+///
+/// 只搬旧目录**顶层**的 `*.json` 设置文件（config.json / network.json 都在其中），
+/// 缓存、日志、子目录一概不动 —— 那些不是 identifier 的归属物。
+fn migrate_config_files(old_dir: &Path, new_dir: &Path) -> (String, String) {
+    // 新目录已有配置 = 迁移过或全新装过；旧目录不存在 = 没有可迁的。都安静返回。
+    if !old_dir.is_dir() || new_dir.join("config.json").exists() {
+        return (String::new(), String::new());
+    }
+    if let Err(error) = std::fs::create_dir_all(new_dir) {
+        return (
+            String::new(),
+            format!(
+                "建新配置目录 {} 失败（{error}），将按全新安装处理",
+                new_dir.display()
+            ),
+        );
+    }
+    let entries = match std::fs::read_dir(old_dir) {
+        Ok(entries) => entries,
+        Err(error) => {
+            return (
+                String::new(),
+                format!(
+                    "读旧配置目录 {} 失败（{error}），将按全新安装处理",
+                    old_dir.display()
+                ),
+            );
+        }
+    };
+    let mut copied = Vec::new();
+    let mut failed = Vec::new();
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if !path.is_file()
+            || !path
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("json"))
+        {
+            continue;
+        }
+        let target = new_dir.join(entry.file_name());
+        match std::fs::copy(&path, &target) {
+            Ok(_) => copied.push(entry.file_name().to_string_lossy().into_owned()),
+            Err(error) => failed.push(format!(
+                "{}（{error}）",
+                entry.file_name().to_string_lossy()
+            )),
+        }
+    }
+    let mut info = String::new();
+    if !copied.is_empty() {
+        info = format!(
+            "已从旧配置目录 {} 迁移设置：{}",
+            old_dir.display(),
+            copied.join("、")
+        );
+    }
+    let warn = (!failed.is_empty()).then(|| {
+        format!(
+            "部分设置文件迁移失败：{}；按缺失处理，可到设置页重新配置",
+            failed.join("、")
+        )
+    });
+    (info, warn.unwrap_or_default())
+}
+
+/// 一次性把旧 identifier 名下的 WebView2 用户数据目录改成新 identifier。
+///
+/// WebView2 的 user data folder = `%LOCALAPPDATA%\<identifier>`（tauri 2.11.6
+/// manager/webview.rs:534-545）：identifier 一改，localStorage 里的界面偏好就落在
+/// 旧目录里再也读不到。首启时旧目录还在、新目录还没建，就整目录 rename 过去；
+/// rename 失败（旧目录被别的进程占用等）只记 WARN，降级为全新目录 —— 偏好丢了
+/// 能重建，启动不能被卡死。单实例锁已在 [`platform::claim_single_instance`] 拿到，
+/// 不会和自己抢这个目录。
+fn migrate_legacy_webview_data() {
+    let Some(base) = std::env::var_os("LOCALAPPDATA") else {
+        return;
+    };
+    let base = PathBuf::from(base);
+    let old_dir = base.join(LEGACY_IDENTIFIER);
+    let new_dir = base.join(APP_IDENTIFIER);
+    // 没有旧数据 / 已迁移过（幂等）/ 新目录已经存在：都不动
+    if !old_dir.is_dir() || new_dir.exists() {
+        return;
+    }
+    match std::fs::rename(&old_dir, &new_dir) {
+        Ok(()) => tracing::info!(
+            "已把 WebView2 数据目录 {} 迁到 {}（保留界面偏好）",
+            old_dir.display(),
+            new_dir.display()
+        ),
+        Err(error) => tracing::warn!(
+            "WebView2 数据目录迁移失败（{error}）：{} 按全新目录使用",
+            new_dir.display()
+        ),
+    }
 }
 
 /// 解析安装：`%APPDATA%` 里的配置 → 注册表 → 用户手选。
@@ -315,7 +468,7 @@ fn resolve_installation() -> Option<Installation> {
         else {
             rfd::MessageDialog::new()
                 .set_level(rfd::MessageLevel::Warning)
-                .set_title("弥音启动器")
+                .set_title("锈星启动器")
                 .set_description(concat!(
                     "未指定《星际争霸 II》的安装目录。\n\n",
                     "启动器将战役库放在游戏安装目录的同级目录中；",
@@ -349,13 +502,17 @@ fn resolve_installation() -> Option<Installation> {
 /// 安装 + 数据根。exe 旁边若还留着旧 `data/`，core 会在这里整个搬过去。
 ///
 /// 返回第三项是迁移说明：订阅器这时还没初始化（日志目录就来自这里算出的数据根），
-/// 所以搬没搬的说明带回去、等日志初始化完再落盘。
-fn resolve_installation_and_root(executable: &Path) -> Option<(Installation, PathBuf, String)> {
+/// 所以搬没搬的说明带回去、等日志初始化完再落盘。第四项是迁移失败的原因（
+/// `Some` = 旧数据没搬过来，见 [`ruststar_core::library::DataRootPlan::migration_error`]），
+/// 同样带回日志通道处理。
+fn resolve_installation_and_root(
+    executable: &Path,
+) -> Option<(Installation, PathBuf, String, Option<String>)> {
     let configured = config_dir()
         .map(|dir| load_config(&dir.join("config.json")).data_root)
         .unwrap_or_default();
     let installation = resolve_installation()?;
-    let mut plan = miyin_core::library::resolve_data_root(
+    let mut plan = ruststar_core::library::resolve_data_root(
         &installation.root,
         executable,
         configured.as_deref(),
@@ -365,7 +522,8 @@ fn resolve_installation_and_root(executable: &Path) -> Option<(Installation, Pat
     } else {
         String::new()
     };
-    Some((installation, plan.root, note))
+    let migration_error = plan.migration_error.take();
+    Some((installation, plan.root, note, migration_error))
 }
 
 /// 启动应用。
@@ -402,12 +560,16 @@ pub fn run() {
     }
 
     let executable =
-        std::env::current_exe().unwrap_or_else(|_| PathBuf::from("miyin-launcher.exe"));
+        std::env::current_exe().unwrap_or_else(|_| PathBuf::from("ruststar-launcher.exe"));
+
+    // identifier 改名的设置迁移要**先**跑：下面 resolve_installation_and_root 读的就是
+    // 新目录里的 config.json，不先搬过来，老用户的游戏根路径 / 数据根就「丢」了。
+    let (legacy_config_info, legacy_config_warn) = migrate_legacy_config();
 
     // 安装位置 + 数据根（exe 旁边那份旧 data/ 在这里搬过去）。
     // 放在低完整性检查**之前**：日志要落数据根的 logs/，订阅器必须等数据根定下来
     // 才能初始化，否则下面这些启动期原因（低完整性、迁移）一条都留不下来。
-    let Some((installation, data_root, migration_note)) =
+    let Some((installation, data_root, migration_note, migration_error)) =
         resolve_installation_and_root(&executable)
     else {
         return;
@@ -419,11 +581,11 @@ pub fn run() {
         tracing::warn!("建数据目录没成功（{error}）：临时文件写入可能失败");
     }
 
-    // 日志订阅器：从这里开始，所有 tracing 都落 `<数据根>/logs/miyin-launcher.log`
+    // 日志订阅器：从这里开始，所有 tracing 都落 `<数据根>/logs/ruststar-launcher.log`
     //（按日滚动，旧文件保留 LOG_RETENTION_DAYS 天，见 [`logging`]）。
     let _log_guard = logging::init(&paths.logs);
     tracing::info!(
-        "弥音启动器启动：数据根 {}（日志按日滚动，保留 {} 天）",
+        "锈星启动器启动：数据根 {}（日志按日滚动，保留 {} 天）",
         paths.root.display(),
         logging::LOG_RETENTION_DAYS
     );
@@ -436,6 +598,20 @@ pub fn run() {
     if !migration_note.is_empty() {
         tracing::info!("{migration_note}");
     }
+    // 迁移没完成（旧数据没搬进来）比「没搬过」严重得多：ERROR 落日志，正文经
+    // bootstrap 攒进 mount_warnings，前端启动完用 take_mount_warnings 一次取走。
+    if let Some(error) = &migration_error {
+        tracing::error!("数据迁移未完成，旧数据没有搬入：{error}");
+    }
+    // 旧 identifier 配置目录的迁移结论（订阅器之前跑的，说明现在才落得下来）
+    if !legacy_config_info.is_empty() {
+        tracing::info!("{legacy_config_info}");
+    }
+    if !legacy_config_warn.is_empty() {
+        tracing::warn!("{legacy_config_warn}");
+    }
+    // WebView2 用户数据目录跟着 identifier 走：首启把旧目录 rename 过来（失败降级）
+    migrate_legacy_webview_data();
 
     // 低完整性目录（安全软件保护区、某些沙箱工作区）里的 exe 会被 Windows 以 Low 完整性
     // 启动：写不了 WebView2 profile，窗口必然建不出来。这里先给明确原因，别让用户猜。
@@ -531,7 +707,7 @@ pub fn run() {
                 .path()
                 .app_config_dir()
                 .map(|dir| dir.join("config.json"))
-                .unwrap_or_else(|_| PathBuf::from("miyin-config.json"));
+                .unwrap_or_else(|_| PathBuf::from("ruststar-config.json"));
 
             // 让它不像浏览器：关掉 WebView2 自己的浏览器加速键（见 tame_webview）
             #[cfg(windows)]
@@ -562,7 +738,7 @@ pub fn run() {
                 PANIC_QUIET.with(|quiet| quiet.set(true));
 
                 match std::panic::catch_unwind(move || {
-                    AppState::bootstrap(installation, paths, config_path)
+                    AppState::bootstrap(installation, paths, config_path, migration_error)
                 }) {
                     Ok(state) => {
                         handle.manage(state);
@@ -741,7 +917,7 @@ pub fn run() {
         // 起不来时不能「窗口没了、进程还在」：弹原生框说清原因，然后退出。
         Err(error) => {
             let text = format!(
-                "弥音启动器启动失败：{error}\n\n常见原因：\n\
+                "锈星启动器启动失败：{error}\n\n常见原因：\n\
                  1. 启动器放在受限制的目录（例如被安全软件保护的项目目录），WebView2 建不了缓存；\n\
                     请解压到普通文件夹（桌面、Games 目录等）再试。\n\
                  2. 缺少 WebView2 运行时 —— 正常情况下启动器会自动安装，装完重开即可。\n\n\
@@ -813,7 +989,7 @@ fn setup_tray(app: &tauri::AppHandle) -> tauri::Result<()> {
     let menu = Menu::with_items(app, &[&show, &quit])?;
 
     let mut builder = TrayIconBuilder::with_id("miyin-tray")
-        .tooltip("弥音启动器")
+        .tooltip("锈星启动器")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id().as_ref() {
@@ -847,5 +1023,97 @@ fn show_main_window(app: &tauri::AppHandle) {
         let _ = window.set_focus();
     } else {
         tracing::warn!("主窗口已经不在了");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// 旧目录里的设置文件要整个搬过来（config.json + network.json）。
+    #[test]
+    fn legacy_config_files_are_copied() {
+        let old = tempfile::tempdir().unwrap();
+        let new = tempfile::tempdir().unwrap();
+        std::fs::write(
+            old.path().join("config.json"),
+            r#"{"game_root":"C:\\Games\\SC2"}"#,
+        )
+        .unwrap();
+        std::fs::write(old.path().join("network.json"), r#"{"channel":"stable"}"#).unwrap();
+
+        let (info, warn) = migrate_config_files(old.path(), new.path());
+        assert!(
+            info.contains("config.json") && info.contains("network.json"),
+            "{info}"
+        );
+        assert!(warn.is_empty());
+        assert!(new.path().join("config.json").is_file());
+        assert!(new.path().join("network.json").is_file());
+        // 源文件保留（拷贝不是移动）：迁移中途断了旧目录还在，下次还能重试
+        assert!(old.path().join("config.json").is_file());
+    }
+
+    /// 新目录已有 config.json = 迁移过或全新装过：什么都不做（幂等），
+    /// 不能把用户在新目录里改过的设置覆盖掉。
+    #[test]
+    fn migration_is_idempotent() {
+        let old = tempfile::tempdir().unwrap();
+        let new = tempfile::tempdir().unwrap();
+        std::fs::write(old.path().join("config.json"), r#"{"game_root":"OLD"}"#).unwrap();
+        std::fs::write(new.path().join("config.json"), r#"{"game_root":"NEW"}"#).unwrap();
+
+        let (info, warn) = migrate_config_files(old.path(), new.path());
+        assert!(info.is_empty() && warn.is_empty());
+        let text = std::fs::read_to_string(new.path().join("config.json")).unwrap();
+        assert!(text.contains("NEW"), "新配置被覆盖了：{text}");
+    }
+
+    /// 旧目录不存在（新装用户常态）：安静返回，也别把新目录建出一堆空东西。
+    #[test]
+    fn missing_legacy_dir_is_a_no_op() {
+        let base = tempfile::tempdir().unwrap();
+        let old = base.path().join("no-such-legacy-dir");
+        let new = base.path().join("no-such-new-dir");
+
+        let (info, warn) = migrate_config_files(&old, &new);
+        assert!(info.is_empty() && warn.is_empty());
+        assert!(!new.exists());
+    }
+
+    /// 非 json 的杂项（缓存、日志、子目录）不搬；搬不动的文件只记失败不 panic。
+    #[test]
+    fn only_top_level_json_files_are_migrated() {
+        let old = tempfile::tempdir().unwrap();
+        let new = tempfile::tempdir().unwrap();
+        std::fs::write(old.path().join("config.json"), "{}").unwrap();
+        std::fs::write(old.path().join("sevenzip-tool.log"), "log").unwrap();
+        std::fs::create_dir(old.path().join("sub")).unwrap();
+
+        let (info, warn) = migrate_config_files(old.path(), new.path());
+        assert!(info.contains("config.json"), "{info}");
+        assert!(warn.is_empty());
+        assert!(new.path().join("config.json").is_file());
+        assert!(!new.path().join("sevenzip-tool.log").exists());
+        assert!(!new.path().join("sub").exists());
+    }
+
+    /// identifier 常量与 tauri.conf.json 必须同源：改名时漏改一边，
+    /// app_config_dir 手拼路径（[`config_dir`]）就会指向别的目录。
+    #[test]
+    fn app_identifier_matches_tauri_conf() {
+        let manifest = Path::new(env!("CARGO_MANIFEST_DIR")).join("tauri.conf.json");
+        let text = std::fs::read_to_string(manifest).unwrap();
+        let value: serde_json::Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(value["identifier"], APP_IDENTIFIER);
+        // workspace 与 conf 的版本号必须一致（1.0.0 重新起算，见总计划 P3）
+        let workspace = Path::new(env!("CARGO_MANIFEST_DIR")).join("../Cargo.toml");
+        let text = std::fs::read_to_string(workspace).unwrap();
+        assert!(
+            text.contains("version = \"1.0.0\""),
+            "workspace 版本与 tauri.conf.json 的 1.0.0 不一致"
+        );
+        // 旧 identifier 只允许出现在迁移逻辑里（本文件外 0 残留由构建外 grep 断言兜底）
+        assert_eq!(LEGACY_IDENTIFIER, "net.miyin.launcher");
     }
 }

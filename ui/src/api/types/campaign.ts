@@ -340,7 +340,7 @@ export interface ExportReport {
   patches: string[];
   /** 导出格式；补丁导出没有这一项。 */
   format?: ExportFormat;
-  /** 星际枢纽格式下没带过去的内容；弥音格式为空。 */
+  /** 星际枢纽格式下没带过去的内容；锈星格式为空。 */
   losses?: ExportLoss[];
 }
 
