@@ -377,8 +377,93 @@ pub fn asset_urls(asset: &ReleaseAsset, settings: &NetworkSettings) -> Vec<Strin
     crate::update::mirror::build_mirror_urls(&asset.download_url, None)
 }
 
-/// 下载更新包到指定路径。
+/// 官方源的判定：下载地址的主机必须是 GitHub 官方域。
+///
+/// 只认裸域 `github.com` 与 release 资产实际落地的 `objects.githubusercontent.com`；
+/// `github.com.evil.com` 这类前缀伪装、子域、镜像一律不算官方。
+pub fn is_official_source(url: &str) -> bool {
+    matches!(
+        url_host(url).as_deref(),
+        Some("github.com" | "objects.githubusercontent.com")
+    )
+}
+
+/// 取 URL 的主机名（小写）。解析不出来就是 `None`。
+fn url_host(url: &str) -> Option<String> {
+    let rest = url.split_once("://")?.1;
+    let authority = rest.split(['/', '?', '#']).next()?;
+    let authority = authority
+        .rsplit_once('@')
+        .map_or(authority, |(_, host)| host);
+    let host = authority
+        .split_once(':')
+        .map_or(authority, |(host, _)| host);
+    Some(host.to_ascii_lowercase())
+}
+
+/// 下载并校验的结果 —— 到底验没验过完整性，调用方必须显式拿到。
+#[derive(Debug, Clone, Serialize)]
+pub enum DownloadVerification {
+    /// SHA-256 摘要校验通过。
+    Verified(net::DownloadOutcome),
+    /// 官方源没提供摘要，跳过了校验（降级路径：放行安装，界面要如实告知）。
+    Unverified(net::DownloadOutcome),
+}
+
+/// 下载更新包并做完整性校验，返回「验过 / 没验过」的显式结果。
+///
+/// 两条硬规矩：
+/// 1. **镜像等非官方源缺 SHA-256 摘要 → Err**，不进安装流程
+///    （第三方源下歪了都没法发现）。
+/// 2. **官方源缺摘要 → 降级**：返回 [`DownloadVerification::Unverified`]，
+///    不拦流程，由界面如实提示「本次下载未经验证」。
+pub fn download_checked(
+    asset: &ReleaseAsset,
+    settings: &NetworkSettings,
+    destination: &std::path::Path,
+    reporter: Reporter<'_>,
+) -> Result<DownloadVerification> {
+    let outcome = fetch_package(asset, settings, destination, reporter)?;
+
+    // 有摘要才谈得上「校验 SHA-256」；没有就靠 verify_download 按来源分岔
+    if asset.sha256.is_some() {
+        reporter.say("校验 SHA-256…");
+    }
+    let result = verify_download(asset, outcome, destination);
+    match &result {
+        Ok(DownloadVerification::Verified(_)) => reporter.say("校验通过 ✓"),
+        Ok(DownloadVerification::Unverified(_)) => {
+            reporter.say("官方源未提供摘要，跳过校验（本次下载未经验证）");
+        }
+        Err(_) => {}
+    }
+    if let Err(Error::PackageRejected(_)) = &result {
+        reporter.say("校验失败，文件已删除");
+    }
+    result
+}
+
+/// 下载更新包到指定路径（兼容入口：只返回下载本身的结果）。
+///
+/// 校验没过的 Err 照样返回；但「官方源缺摘要」的降级信号在这里被抹平成
+/// 普通结果 —— 需要区分「验过 / 没验过」的调用方请改用 [`download_checked`]。
 pub fn download(
+    asset: &ReleaseAsset,
+    settings: &NetworkSettings,
+    destination: &std::path::Path,
+    reporter: Reporter<'_>,
+) -> Result<net::DownloadOutcome> {
+    Ok(
+        match download_checked(asset, settings, destination, reporter)? {
+            DownloadVerification::Verified(outcome) | DownloadVerification::Unverified(outcome) => {
+                outcome
+            }
+        },
+    )
+}
+
+/// 竞速下载本体（不含校验）。
+fn fetch_package(
     asset: &ReleaseAsset,
     settings: &NetworkSettings,
     destination: &std::path::Path,
@@ -404,24 +489,37 @@ pub fn download(
         human_size(outcome.bytes),
         short_source(&outcome.url)
     ));
-
-    // 有摘要就校验：镜像毕竟是第三方，下歪了要能发现
-    if let Some(expected) = &asset.sha256 {
-        reporter.say("校验 SHA-256…");
-        let actual = sha256_file(destination)?;
-        if !actual.eq_ignore_ascii_case(expected) {
-            let _ = std::fs::remove_file(destination);
-            reporter.say("校验失败，文件已删除");
-            return Err(Error::PackageRejected(format!(
-                "校验失败：期望 {expected}，实际 {actual}。文件已删除，请重新下载"
-            )));
-        }
-        reporter.say("校验通过 ✓");
-    } else {
-        reporter.say("这个发行版没提供摘要，跳过校验");
-    }
-
     Ok(outcome)
+}
+
+/// 完整性校验的核心判定（不打进度消息，方便单测）。
+///
+/// 有摘要就验：对不上删文件 + Err；没摘要按来源分岔 ——
+/// 官方源降级返回 [`DownloadVerification::Unverified`]，
+/// 非官方源（镜像）直接 Err，绝不放未验过的包进安装流程。
+fn verify_download(
+    asset: &ReleaseAsset,
+    outcome: net::DownloadOutcome,
+    destination: &std::path::Path,
+) -> Result<DownloadVerification> {
+    let Some(expected) = &asset.sha256 else {
+        if is_official_source(&outcome.url) {
+            return Ok(DownloadVerification::Unverified(outcome));
+        }
+        return Err(Error::UpdateUnverified(format!(
+            "下载来自非官方源「{}」，且发行版未提供 SHA-256 摘要",
+            short_source(&outcome.url)
+        )));
+    };
+
+    let actual = sha256_file(destination)?;
+    if !actual.eq_ignore_ascii_case(expected) {
+        let _ = std::fs::remove_file(destination);
+        return Err(Error::PackageRejected(format!(
+            "校验失败：期望 {expected}，实际 {actual}。文件已删除，请重新下载"
+        )));
+    }
+    Ok(DownloadVerification::Verified(outcome))
 }
 
 /// 把下载地址说短一点（镜像前缀很长，刷屏）。
@@ -583,5 +681,133 @@ mod tests {
             ..NetworkSettings::default()
         };
         assert_eq!(asset_urls(&asset, &without).len(), 1);
+    }
+
+    // ---- 下载完整性校验（verify_download 不碰网络，直接造文件测） ----
+
+    /// 造一个带指定来源与摘要的更新包资产。
+    fn asset_with(url: &str, sha256: Option<String>) -> ReleaseAsset {
+        ReleaseAsset {
+            name: "pkg.zip".to_string(),
+            size: 10,
+            download_url: url.to_string(),
+            sha256,
+        }
+    }
+
+    fn outcome(url: &str) -> net::DownloadOutcome {
+        net::DownloadOutcome {
+            url: url.to_string(),
+            bytes: 10,
+        }
+    }
+
+    /// 非官方源（镜像）缺摘要 → Err（UpdateUnverified），且错误文案带手动下载指引。
+    #[test]
+    fn mirror_without_digest_is_rejected() {
+        let dir = tempfile::tempdir().expect("造临时目录");
+        let file = dir.path().join("pkg.zip");
+        std::fs::write(&file, b"payload").expect("写测试文件");
+
+        let asset = asset_with(
+            "https://gh.ddlc.top/https://github.com/o/r/releases/download/v1/pkg.zip",
+            None,
+        );
+        let error = verify_download(&asset, outcome(&asset.download_url), &file)
+            .expect_err("镜像缺摘要必须拒绝");
+
+        assert!(
+            matches!(error, Error::UpdateUnverified(_)),
+            "要用专用错误变体：{error}"
+        );
+        assert!(
+            error.to_string().contains("到 GitHub Releases 手动下载"),
+            "错误文案要带手动下载指引：{error}"
+        );
+    }
+
+    /// 摘要对不上 → 删除已下载的文件 + Err。
+    #[test]
+    fn digest_mismatch_deletes_the_file() {
+        let dir = tempfile::tempdir().expect("造临时目录");
+        let file = dir.path().join("pkg.zip");
+        std::fs::write(&file, b"tampered").expect("写测试文件");
+
+        let asset = asset_with(
+            "https://github.com/o/r/releases/download/v1/pkg.zip",
+            Some("0".repeat(64)),
+        );
+        let error = verify_download(&asset, outcome(&asset.download_url), &file)
+            .expect_err("摘要对不上必须拒绝");
+
+        assert!(matches!(error, Error::PackageRejected(_)), "{error}");
+        assert!(!file.exists(), "校验失败必须把下载的文件删掉");
+    }
+
+    /// 摘要一致 → Verified，文件不动。
+    #[test]
+    fn matching_digest_passes() {
+        let dir = tempfile::tempdir().expect("造临时目录");
+        let file = dir.path().join("pkg.zip");
+        std::fs::write(&file, b"payload").expect("写测试文件");
+        let expected = sha256_file(&file).expect("算摘要");
+
+        let asset = asset_with(
+            "https://github.com/o/r/releases/download/v1/pkg.zip",
+            Some(expected),
+        );
+        let verified =
+            verify_download(&asset, outcome(&asset.download_url), &file).expect("摘要一致应通过");
+
+        assert!(
+            matches!(verified, DownloadVerification::Verified(_)),
+            "要返回 Verified：{verified:?}"
+        );
+        assert!(file.exists(), "校验通过不许动文件");
+    }
+
+    /// 官方源缺摘要 → Unverified 降级变体（只断言返回值，不报错）。
+    #[test]
+    fn official_source_without_digest_downgrades() {
+        let dir = tempfile::tempdir().expect("造临时目录");
+        let file = dir.path().join("pkg.zip");
+        std::fs::write(&file, b"payload").expect("写测试文件");
+
+        let asset = asset_with("https://github.com/o/r/releases/download/v1/pkg.zip", None);
+        let verified = verify_download(&asset, outcome(&asset.download_url), &file)
+            .expect("官方源缺摘要只降级，不报错");
+
+        assert!(
+            matches!(verified, DownloadVerification::Unverified(_)),
+            "要返回 Unverified：{verified:?}"
+        );
+        assert!(file.exists(), "降级放行不许动文件");
+    }
+
+    /// 官方域判定只认裸域：前缀伪装、子域、镜像、raw 域都不算官方。
+    #[test]
+    fn official_domains_are_recognised_exactly() {
+        assert!(is_official_source(
+            "https://github.com/o/r/releases/download/v1/a.zip"
+        ));
+        assert!(is_official_source(
+            "https://objects.githubusercontent.com/x?y=1"
+        ));
+        assert!(is_official_source("HTTPS://GITHUB.COM/o/r/a.zip"));
+
+        assert!(
+            !is_official_source("https://github.com.evil.com/a.zip"),
+            "前缀伪装不算官方"
+        );
+        assert!(!is_official_source("https://evil-github.com/a.zip"));
+        assert!(
+            !is_official_source("https://gh.ddlc.top/https://github.com/o/r/a.zip"),
+            "镜像包着 GitHub 地址也不算官方"
+        );
+        assert!(
+            !is_official_source("https://raw.githubusercontent.com/a/b/x"),
+            "raw 域不在官方源清单里"
+        );
+        assert!(!is_official_source("https://example.com/a.zip"));
     }
 }

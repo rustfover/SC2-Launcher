@@ -71,6 +71,6 @@ impl<'a> Reporter<'a> {
     }
 }
 
-pub use apply::{Staged, apply, stage};
-pub use check::{ReleaseAsset, ReleaseInfo, UpdateCheck};
+pub use apply::{Staged, apply, stage, stage_checked};
+pub use check::{DownloadVerification, ReleaseAsset, ReleaseInfo, UpdateCheck};
 pub use net::{NetworkSettings, ProxyMode};

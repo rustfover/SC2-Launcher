@@ -12,7 +12,7 @@ use serde::Serialize;
 
 use crate::error::{Error, Result};
 use crate::update::Reporter;
-use crate::update::check::{self, ReleaseAsset};
+use crate::update::check::{self, DownloadVerification, ReleaseAsset};
 use crate::update::net::NetworkSettings;
 
 /// 下载并解开好的更新，等用户点头就能换上去。
@@ -31,6 +31,9 @@ pub struct Staged {
     /// 实际用的下载地址（镜像还是直连）。
     pub url: String,
     pub bytes: u64,
+    /// 下载完整性到底验没验过：有摘要验过是 `Verified`，
+    /// 官方源缺摘要放行的是 `Unverified`（界面要如实告知「本次下载未经验证」）。
+    pub verification: DownloadVerification,
 }
 
 /// 更新暂存目录：`<data>/temp/updates`。
@@ -38,17 +41,58 @@ pub fn updates_dir(data_dir: &Path) -> PathBuf {
     data_dir.join("temp").join("updates")
 }
 
-/// 下载一个发行包并解开，返回待安装的东西。
+/// 下载一个发行包并解开，返回待安装的东西（兼容入口）。
 ///
-/// `version` 只用来给目录命名；解压完会**从包里找出真正的 exe**，
-/// 因为 release 里那个 exe 叫 `SC2Miyin Launcher.exe`，
-/// 而用户机器上可能是任意名字（甚至被改过名），不能写死。
+/// 完整性校验的「验过 / 没验过」信号在这里被原样带进 [`Staged::verification`]；
+/// 需要区分的调用方直接用 [`stage_checked`]，签名完全一样。
 pub fn stage(
     asset: &ReleaseAsset,
     settings: &NetworkSettings,
     data_dir: &Path,
     version: &str,
     reporter: Reporter<'_>,
+) -> Result<Staged> {
+    stage_checked(asset, settings, data_dir, version, reporter)
+}
+
+/// 下载一个发行包并解开，返回待安装的东西，**显式带上完整性校验结果**。
+///
+/// `version` 只用来给目录命名；解压完会**从包里找出真正的 exe**，
+/// 因为 release 里那个 exe 叫 `SC2Miyin Launcher.exe`，
+/// 而用户机器上可能是任意名字（甚至被改过名），不能写死。
+pub fn stage_checked(
+    asset: &ReleaseAsset,
+    settings: &NetworkSettings,
+    data_dir: &Path,
+    version: &str,
+    reporter: Reporter<'_>,
+) -> Result<Staged> {
+    stage_with(
+        asset,
+        settings,
+        data_dir,
+        version,
+        reporter,
+        |asset, settings, destination, reporter| {
+            check::download_checked(asset, settings, destination, reporter)
+        },
+    )
+}
+
+/// 暂存的本体。下载步骤通过闭包注入：正式路径走竞速下载，测试用假的，
+/// 不碰网络就能把「降级信号要一路带进 Staged」这件事钉死。
+fn stage_with(
+    asset: &ReleaseAsset,
+    settings: &NetworkSettings,
+    data_dir: &Path,
+    version: &str,
+    reporter: Reporter<'_>,
+    download: impl Fn(
+        &ReleaseAsset,
+        &NetworkSettings,
+        &Path,
+        Reporter<'_>,
+    ) -> Result<DownloadVerification>,
 ) -> Result<Staged> {
     let root = updates_dir(data_dir).join("staging");
     if root.exists() {
@@ -63,7 +107,13 @@ pub fn stage(
     };
 
     let archive = root.join("package.zip");
-    let outcome = check::download(asset, settings, &archive, reporter)?;
+    let verification = download(asset, settings, &archive, reporter)?;
+    // url / bytes 在两个变体里都有，取出来给 Staged 的既有字段
+    let (url, bytes) = match &verification {
+        DownloadVerification::Verified(outcome) | DownloadVerification::Unverified(outcome) => {
+            (outcome.url.clone(), outcome.bytes)
+        }
+    };
 
     reporter.say(format!("解开更新包到 {}", root.display()));
     let (executable, extras) = unpack_payload(&archive, &root.join("unpacked"))?;
@@ -77,8 +127,9 @@ pub fn stage(
         root: root.clone(),
         executable,
         extras,
-        url: outcome.url,
-        bytes: outcome.bytes,
+        url,
+        bytes,
+        verification,
     })
 }
 
@@ -255,6 +306,10 @@ mod tests {
             )],
             url: "https://github.com/x".to_string(),
             bytes: 1024,
+            verification: DownloadVerification::Verified(crate::update::net::DownloadOutcome {
+                url: "https://github.com/x".to_string(),
+                bytes: 1024,
+            }),
         };
 
         let script = build_script(&staged, Path::new(r"C:\Game\Launcher\miyin-launcher.exe"))
@@ -345,6 +400,10 @@ mod tests {
             executable,
             extras,
             url: String::new(),
+            verification: DownloadVerification::Verified(crate::update::net::DownloadOutcome {
+                url: String::new(),
+                bytes: 0,
+            }),
         };
         let script = build_script(&staged, &current_exe).expect("build replacement script");
         let copy = format!(
@@ -412,5 +471,123 @@ mod tests {
         std::fs::write(dir.path().join("miyin-cli.exe"), b"stub").expect("write");
         let outcome = find_payload(dir.path());
         assert!(outcome.is_err(), "只有 CLI 的包必须拒绝，不能当成启动器");
+    }
+
+    // ---- stage_checked 的降级信号透传（假下载闭包，不碰网络） ----
+
+    /// 造一个能解包出启动器 exe 的假更新包。
+    fn fake_package(dir: &std::path::Path) -> PathBuf {
+        use std::io::Write;
+
+        let path = dir.join("package.zip");
+        let mut zip =
+            zip::ZipWriter::new(std::fs::File::create(&path).expect("create fake package"));
+        zip.start_file(
+            "SC2Miyin Launcher.exe",
+            zip::write::SimpleFileOptions::default(),
+        )
+        .expect("start file");
+        zip.write_all(b"MZ-fake-launcher").expect("write exe");
+        zip.finish().expect("finish archive");
+        path
+    }
+
+    fn asset_stub(url: &str) -> ReleaseAsset {
+        ReleaseAsset {
+            name: "app.zip".to_string(),
+            size: 100,
+            download_url: url.to_string(),
+            sha256: None,
+        }
+    }
+
+    /// 官方源缺摘要 → Unverified 一路透传进 Staged.verification，url/bytes 不丢。
+    #[test]
+    fn official_source_without_digest_lands_as_unverified() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let package = fake_package(dir.path());
+
+        let staged = stage_with(
+            &asset_stub("https://github.com/o/r/releases/download/v1/app.zip"),
+            &NetworkSettings::default(),
+            dir.path(),
+            "0.2.0",
+            Reporter::silent(),
+            move |_asset, _settings, destination, _reporter| {
+                std::fs::copy(&package, destination).expect("假下载：把包放到目标位置");
+                Ok(DownloadVerification::Unverified(
+                    crate::update::net::DownloadOutcome {
+                        url: "https://github.com/o/r/releases/download/v1/app.zip".to_string(),
+                        bytes: 100,
+                    },
+                ))
+            },
+        )
+        .expect("官方源缺摘要应当降级放行");
+
+        assert!(
+            matches!(staged.verification, DownloadVerification::Unverified(_)),
+            "降级信号必须透传进 Staged：{:?}",
+            staged.verification
+        );
+        assert_eq!(
+            staged.url,
+            "https://github.com/o/r/releases/download/v1/app.zip"
+        );
+        assert_eq!(staged.bytes, 100);
+        assert!(staged.executable.exists(), "解包出的 exe 要在");
+    }
+
+    /// 校验通过的包 → Verified 原样透传。
+    #[test]
+    fn verified_download_lands_as_verified() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let package = fake_package(dir.path());
+
+        let staged = stage_with(
+            &asset_stub("https://gh.ddlc.top/https://github.com/o/r/app.zip"),
+            &NetworkSettings::default(),
+            dir.path(),
+            "0.2.0",
+            Reporter::silent(),
+            move |_asset, _settings, destination, _reporter| {
+                std::fs::copy(&package, destination).expect("假下载：把包放到目标位置");
+                Ok(DownloadVerification::Verified(
+                    crate::update::net::DownloadOutcome {
+                        url: "https://gh.ddlc.top/https://github.com/o/r/app.zip".to_string(),
+                        bytes: 100,
+                    },
+                ))
+            },
+        )
+        .expect("校验通过应当正常暂存");
+
+        assert!(matches!(
+            staged.verification,
+            DownloadVerification::Verified(_)
+        ));
+    }
+
+    /// 下载失败 → Err，且半成品暂存目录被清掉。
+    #[test]
+    fn download_failure_cleans_the_staging_dir() {
+        let dir = tempfile::tempdir().expect("tempdir");
+
+        let result = stage_with(
+            &asset_stub("https://github.com/o/r/releases/download/v1/app.zip"),
+            &NetworkSettings::default(),
+            dir.path(),
+            "0.2.0",
+            Reporter::silent(),
+            |_asset, _settings, _destination, _reporter| {
+                Err(Error::PackageRejected("假下载失败".to_string()))
+            },
+        );
+
+        assert!(result.is_err(), "下载失败必须报错");
+        assert!(
+            !dir.path().join("staging").exists(),
+            "失败的半成品暂存目录要清掉"
+        );
     }
 }

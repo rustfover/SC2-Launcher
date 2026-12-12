@@ -340,7 +340,9 @@ pub(crate) async fn download_update(
             );
         };
 
-        miyin_core::update::stage(
+        // C8 落盘侧：用 stage_checked 拿显式的「验过 / 没验过」信号
+        //（走旧 stage 的话，Unverified 会在 core 内被抹平成普通结果）
+        miyin_core::update::stage_checked(
             &asset,
             &settings,
             &data_dir,
@@ -354,6 +356,15 @@ pub(crate) async fn download_update(
     })
     .await
     .map_err(|error| format!("下载任务异常：{error}"))??;
+
+    // C8 落盘侧：官方源没提供 SHA-256 摘要时是降级路径（校验被跳过、包照常安装），
+    // 显式匹配变体落一条 WARN —— release 没有控制台，miyin-launcher.log 是唯一凭证。
+    if matches!(
+        staged.verification,
+        miyin_core::update::DownloadVerification::Unverified(_)
+    ) {
+        tracing::warn!("该发行版未提供 SHA-256 摘要，已跳过完整性校验，建议留意来源");
+    }
 
     if let Ok(mut guard) = state.staged.lock() {
         *guard = Some(staged.clone());
