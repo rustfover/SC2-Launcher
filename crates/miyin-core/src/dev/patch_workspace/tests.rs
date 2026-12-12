@@ -344,6 +344,7 @@ fn selected_export_leaves_unchecked_changes_pending_at_the_new_version() {
     let archive = zip::ZipArchive::new(File::open(&dest).unwrap()).unwrap();
     let mut payloads: Vec<_> = archive
         .file_names()
+        .map(|name| name.expect("条目名"))
         .filter(|name| name.starts_with("payload/") && !name.ends_with('/'))
         .collect();
     payloads.sort_unstable();
@@ -647,6 +648,7 @@ fn aggregate_uses_numeric_order_and_preserves_nested_zips() {
     assert!(
         !archive
             .file_names()
+            .map(|name| name.expect("条目名"))
             .any(|name| name == "patches/0003.zip" || name == "patches/0004.zip")
     );
 }

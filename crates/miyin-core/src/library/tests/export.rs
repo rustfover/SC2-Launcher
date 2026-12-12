@@ -32,7 +32,7 @@ fn read_zip_names(path: &Path) -> Vec<String> {
         .filter_map(|index| {
             zip.by_index(index)
                 .ok()
-                .map(|entry| entry.name().to_string())
+                .map(|entry| entry.name().expect("条目名").to_string())
         })
         .collect()
 }

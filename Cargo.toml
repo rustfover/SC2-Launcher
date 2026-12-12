@@ -5,7 +5,7 @@ members = ["crates/*", "src-tauri"]
 [workspace.package]
 version = "1.0.1"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.88"
 authors = ["TangTian <3331347593@qq.com>"]
 description = "SC2Miyin Launcher（弥音启动器）—— 星际争霸 II 战役与补丁管理器"
 license = "MIT"

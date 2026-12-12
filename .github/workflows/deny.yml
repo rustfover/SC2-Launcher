@@ -1,0 +1,30 @@
+name: Cargo Deny
+
+# 依赖卫生：RustSec 漏洞 + 许可合规。配置在根目录 deny.toml。
+# 用官方 EmbarkStudios/cargo-deny-action：自带预编译 cargo-deny（GitHub Releases），
+# 不需要 runner 上现编译，网络友好且与本地 `cargo deny check` 结果一致。
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  CARGO_TERM_COLOR: always
+
+concurrency:
+  group: deny-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deny:
+    name: 依赖卫生（advisories + licenses）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          # advisories 只对本地可判定；licenses 需要离线元数据，action 默认已带
+          command: check
+          # 漏洞和许可两块都拦；unmaintained/yanked 在 deny.toml 里只是 warn
+          arguments: --all-features

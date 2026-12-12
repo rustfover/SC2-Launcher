@@ -76,6 +76,7 @@ fn path_edits_publish_exact_zip_paths_and_follow_subsequent_source_changes() {
     assert_eq!(
         archive
             .file_names()
+            .map(|name| name.expect("条目名"))
             .filter(|name| !name.ends_with('/'))
             .count(),
         3

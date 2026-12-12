@@ -22,7 +22,8 @@ tempfile = "3.27.0"
 [dev-dependencies]
 # **只给测试用**：造测试包，以及用另一套实现回读我们的导出物
 # （产品代码里所有压缩包读写都走内置 7-Zip，见 src/archive.rs）。
-zip = "7.2.0"
+# 9.x：RUSTSEC-2026-0367/0368/0369/0429/0545/0546/0547/0548 修复版本（0548 需 ≥9.0.5）。
+zip = "9.0.5"
 
 [target."cfg(windows)".dependencies]
 winreg = "0.56.0"

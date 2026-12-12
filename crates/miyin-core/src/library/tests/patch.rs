@@ -262,7 +262,7 @@ fn exported_package_is_ccm_readable_and_round_trips() {
         .filter_map(|index| {
             zip.by_index(index)
                 .ok()
-                .map(|entry| entry.name().to_string())
+                .map(|entry| entry.name().expect("条目名").to_string())
         })
         .collect();
     assert!(names.contains(&"metadata.txt".to_string()));
@@ -385,7 +385,7 @@ fn exported_patch_round_trips_as_a_patch() {
         .filter_map(|index| {
             zip.by_index(index)
                 .ok()
-                .map(|entry| entry.name().to_string())
+                .map(|entry| entry.name().expect("条目名").to_string())
         })
         .collect();
     assert!(names.contains(&"patch.txt".to_string()));

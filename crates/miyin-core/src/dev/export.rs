@@ -298,7 +298,13 @@ mod tests {
         let archive = std::fs::File::open(&dest).expect("开包");
         let mut zip = zip::ZipArchive::new(archive).expect("读包");
         let names: Vec<String> = (0..zip.len())
-            .map(|index| zip.by_index(index).expect("条目").name().to_string())
+            .map(|index| {
+                zip.by_index(index)
+                    .expect("条目")
+                    .name()
+                    .expect("条目名")
+                    .to_string()
+            })
             .collect();
         assert!(names.contains(&"Maps/Campaign/void/a.SC2Map".to_string()));
         assert!(names.contains(&"Mods/b.SC2Mod".to_string()));
@@ -577,7 +583,13 @@ mod tests {
         let archive = std::fs::File::open(&dest).expect("开包");
         let mut zip = zip::ZipArchive::new(archive).expect("读包");
         let names: Vec<String> = (0..zip.len())
-            .map(|index| zip.by_index(index).expect("条目").name().to_string())
+            .map(|index| {
+                zip.by_index(index)
+                    .expect("条目")
+                    .name()
+                    .expect("条目名")
+                    .to_string()
+            })
             .collect();
         assert!(
             names.contains(&"Maps/CustomCampaigns/留个位置/".to_string()),
@@ -612,7 +624,13 @@ mod tests {
         let archive = std::fs::File::open(&dest).expect("开包");
         let mut zip = zip::ZipArchive::new(archive).expect("读包");
         let names: Vec<String> = (0..zip.len())
-            .map(|index| zip.by_index(index).expect("条目").name().to_string())
+            .map(|index| {
+                zip.by_index(index)
+                    .expect("条目")
+                    .name()
+                    .expect("条目名")
+                    .to_string()
+            })
             .collect();
         assert!(names.contains(&"metadata.json".to_string()), "{names:?}");
         assert!(names.contains(&"metadata.txt".to_string()), "{names:?}");
