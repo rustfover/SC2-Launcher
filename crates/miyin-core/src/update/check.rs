@@ -9,7 +9,7 @@ use crate::update::net::{self, NetworkSettings};
 use crate::update::version;
 
 /// 本项目的仓库坐标。
-pub const REPO: &str = "SuperQuail/SC2Miyin-Launcher";
+pub const REPO: &str = "rustfover/SC2-Launcher";
 
 /// Releases API（列全部，因为要按版本号自己挑最大，不能信 `latest`）。
 fn releases_api() -> String {
