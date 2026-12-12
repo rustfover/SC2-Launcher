@@ -116,5 +116,6 @@ fn report(stats: ExtractStats, total_files: usize) {
         total_files: total_files as u64,
         bytes: stats.bytes,
         stage: crate::progress::Stage::Install,
+        note: None,
     });
 }

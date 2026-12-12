@@ -149,18 +149,22 @@ pub fn import_named_with_password(
         return Err(Error::PackageRejected("压缩包为空".to_string()));
     }
 
-    if inspection.version_root != inspection.content_root {
-        if let Err(error) =
+    if inspection.version_root != inspection.content_root
+        && let Err(error) =
             package::normalize_companion_manifest(&staging, inspection.companion.as_ref())
-        {
-            let _ = std::fs::remove_dir_all(&staging);
-            return Err(error);
-        }
+    {
+        let _ = std::fs::remove_dir_all(&staging);
+        return Err(error);
     }
     // 体积与文件数量都不再拦安装：启动器是搬运工，不是守门员。
     // 磁盘不够时复制本身会报错，那才是真正该告诉用户的原因。
     if stats.files > MAX_ENTRIES {
-        eprintln!("[miyin] 这个包文件很多（{} 个），导入会比较慢", stats.files);
+        // core 不打日志（C3 硬标准）：一次性说明经进度通道交上层，见 [`crate::progress::NOTE_MANY_FILES`]。
+        crate::progress::report(crate::progress::Snapshot {
+            files: stats.files as u64,
+            note: Some(crate::progress::NOTE_MANY_FILES),
+            ..Default::default()
+        });
     }
 
     // 覆盖已有版本时先把旧的挪到一边，切换成功后再删 ——

@@ -428,8 +428,8 @@ pub(crate) fn prepare_for_startup(paths: &DataPaths) {
     let _ = PATHS.set(paths.clone());
     let _ = LOG.set(paths.logs.join("sevenzip.log"));
     match ensure() {
-        Ok(console) => eprintln!("[miyin] 内嵌 7-Zip：{}", console.display()),
-        Err(error) => eprintln!("[miyin] 内嵌 7-Zip 不可用：{error}"),
+        Ok(console) => tracing::info!("内嵌 7-Zip：{}", console.display()),
+        Err(error) => tracing::warn!("内嵌 7-Zip 不可用：{error}"),
     }
 }
 

@@ -20,6 +20,8 @@ custom-protocol = ["tauri/custom-protocol"]
 [dev-dependencies]
 # 只给测试用：把内嵌 7-Zip 解到临时目录、验子目录与文件是否齐。
 tempfile = "3.27.0"
+# 日志清理测试用：把旧日志文件的修改时间拨到保留期之前
+filetime = "0.2.26"
 
 [build-dependencies]
 tauri-build = "2.6.3"
@@ -48,5 +50,9 @@ windows = { version = "0.61", features = [
   "Win32_UI_Shell_Common",
   "Win32_UI_WindowsAndMessaging",
 ] }
+# 日志（订阅器只在这层初始化；miyin-core 不许依赖任何日志 crate）
+tracing = "0.1.41"
+tracing-subscriber = { version = "0.3.20", features = ["fmt", "env-filter"] }
+tracing-appender = "0.2.3"
 # 注册表兜底探测 WebView2 运行时（与 miyin-core 用的是同一个 crate，不新增依赖树）
 winreg = "0.56.0"

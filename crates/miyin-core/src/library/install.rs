@@ -274,11 +274,12 @@ impl Manifest {
                 .into_iter()
                 .filter_map(std::result::Result::ok)
             {
-                if entry.file_type().is_dir() && entry.path() != item.source {
-                    if let Ok(relative) = entry.path().strip_prefix(&item.source) {
-                        let relative = relative.to_string_lossy().replace('\\', "/");
-                        needed.push(format!("{target}/{relative}"));
-                    }
+                if entry.file_type().is_dir()
+                    && entry.path() != item.source
+                    && let Ok(relative) = entry.path().strip_prefix(&item.source)
+                {
+                    let relative = relative.to_string_lossy().replace('\\', "/");
+                    needed.push(format!("{target}/{relative}"));
                 }
             }
         }
@@ -650,6 +651,7 @@ impl Manifest {
                 total_files: plan.items.len() as u64,
                 bytes: 0,
                 stage: crate::progress::Stage::InstallToGame,
+                note: None,
             });
             let target = resolve(installation, &item.target)?;
 

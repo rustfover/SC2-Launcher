@@ -21,6 +21,8 @@ use platform::{install_crash_hook, panic_text};
 
 // 命令层按领域拆到 commands/，平台相关实现拆到 platform.rs —— 这里只留状态与启动。
 mod commands;
+// 全局日志订阅器（tracing 落 <数据根>/logs/miyin-launcher.log）—— 只在这层初始化
+mod logging;
 mod platform;
 // 内嵌 7-Zip（导入解压 + 「解压工具」窗口）
 mod sevenzip;
@@ -66,8 +68,8 @@ pub(crate) struct AppState {
     staged: Mutex<Option<Staged>>,
     /// 启动时自动挂载留下的提示（跳过 / 失败），等前端启动完取一次。
     ///
-    /// release 没有控制台，只写 `eprintln!` 等于没写 —— 用户会以为自动挂载成功了。
-    /// 见 [`take_mount_warnings`]。
+    /// release 没有控制台，这些提示必须落日志（见 [`logging`]）并攒给界面，
+    /// 用户才会知道自动挂载出了什么。见 [`take_mount_warnings`]。
     mount_warnings: Mutex<Vec<String>>,
     /// 导出想中途停手时置 true（见 dev_cancel_export）。
     dev_cancel: std::sync::atomic::AtomicBool,
@@ -113,8 +115,8 @@ impl AppState {
         let library = Library::new(data_root);
 
         // **启动时自动挂载模组**：用户不该为了「重装过 / Mods 被删过 / 上次没铺完」
-        // 再去点一次启用。失败不拦启动 —— 但也不能只写 eprintln：release 没有控制台，
-        // 用户会以为挂上了。提示攒进 [`AppState`]，前端启动完用 [`take_mount_warnings`] 取一次。
+        // 再去点一次启用。失败不拦启动 —— 但也不能静默：release 没有控制台，
+        // 提示要落日志（见 [`logging`]），前端启动完用 [`take_mount_warnings`] 取一次。
         // 游戏开着也照铺：被占用的文件会变成一条提示，这里不预判进程。
         let mut mount_warnings: Vec<String> = Vec::new();
         {
@@ -136,6 +138,14 @@ impl AppState {
                 &library,
                 installation,
             ));
+        }
+        // 挂载结论落日志：成功也要有一条 INFO，排障时能确认「挂载跑过了」
+        if mount_warnings.is_empty() {
+            tracing::info!("启动时模组挂载完成，无提醒");
+        } else {
+            for warning in &mount_warnings {
+                tracing::warn!("模组挂载：{warning}");
+            }
         }
 
         Self {
@@ -282,10 +292,10 @@ fn config_dir() -> Option<PathBuf> {
 /// 解析安装：`%APPDATA%` 里的配置 → 注册表 → 用户手选。
 fn resolve_installation() -> Option<Installation> {
     let mut hints: Vec<(PathBuf, DiscoverySource)> = Vec::new();
-    if let Some(dir) = config_dir() {
-        if let Some(root) = load_config(&dir.join("config.json")).game_root {
-            hints.push((root, DiscoverySource::Manual));
-        }
+    if let Some(dir) = config_dir()
+        && let Some(root) = load_config(&dir.join("config.json")).game_root
+    {
+        hints.push((root, DiscoverySource::Manual));
     }
     if let Ok(found) = Installation::discover() {
         hints.push((found.root, DiscoverySource::Registry));
@@ -337,20 +347,25 @@ fn resolve_installation() -> Option<Installation> {
 }
 
 /// 安装 + 数据根。exe 旁边若还留着旧 `data/`，core 会在这里整个搬过去。
-fn resolve_installation_and_root(executable: &Path) -> Option<(Installation, PathBuf)> {
+///
+/// 返回第三项是迁移说明：订阅器这时还没初始化（日志目录就来自这里算出的数据根），
+/// 所以搬没搬的说明带回去、等日志初始化完再落盘。
+fn resolve_installation_and_root(executable: &Path) -> Option<(Installation, PathBuf, String)> {
     let configured = config_dir()
         .map(|dir| load_config(&dir.join("config.json")).data_root)
         .unwrap_or_default();
     let installation = resolve_installation()?;
-    let plan = miyin_core::library::resolve_data_root(
+    let mut plan = miyin_core::library::resolve_data_root(
         &installation.root,
         executable,
         configured.as_deref(),
     );
-    if plan.migrated || plan.legacy.is_some() {
-        eprintln!("[miyin] {}", plan.note);
-    }
-    Some((installation, plan.root))
+    let note = if plan.migrated || plan.legacy.is_some() {
+        std::mem::take(&mut plan.note)
+    } else {
+        String::new()
+    };
+    Some((installation, plan.root, note))
 }
 
 /// 启动应用。
@@ -377,19 +392,6 @@ pub fn run() {
         return;
     }
 
-    // 低完整性目录（安全软件保护区、某些沙箱工作区）里的 exe 会被 Windows 以 Low 完整性
-    // 启动：写不了 WebView2 profile，窗口必然建不出来。这里先给明确原因，别让用户猜。
-    #[cfg(windows)]
-    if platform::is_low_integrity() {
-        let text = "启动器正在以低完整性（Low integrity）运行。\n\n".to_string()
-            + "通常是因为程序被解压在受限制的目录（安全软件保护的项目目录、某些沙箱工作区等），"
-            + "这种权限下 WebView2 无法创建缓存。\n\n请把压缩包解压到普通文件夹（桌面、D:\\Games 等）"
-            + "再运行；不要直接放在受保护的工作目录里。";
-        eprintln!("[miyin] {text}");
-        platform::fatal_dialog(&text);
-        std::process::exit(1);
-    }
-
     // 单实例：命名内核对象，与数据根是否可写无关。已有实例就把它的窗口拎到前面；
     // 连窗口都找不到才提示后退出。
     if !platform::claim_single_instance() {
@@ -402,16 +404,52 @@ pub fn run() {
     let executable =
         std::env::current_exe().unwrap_or_else(|_| PathBuf::from("miyin-launcher.exe"));
 
-    // 安装位置 + 数据根（exe 旁边那份旧 data/ 在这里搬过去）
-    let Some((installation, data_root)) = resolve_installation_and_root(&executable) else {
+    // 安装位置 + 数据根（exe 旁边那份旧 data/ 在这里搬过去）。
+    // 放在低完整性检查**之前**：日志要落数据根的 logs/，订阅器必须等数据根定下来
+    // 才能初始化，否则下面这些启动期原因（低完整性、迁移）一条都留不下来。
+    let Some((installation, data_root, migration_note)) =
+        resolve_installation_and_root(&executable)
+    else {
         return;
     };
 
     // 数据根固定布局：临时只进 temp，工具与日志在根下。
     let paths = DataPaths::new(data_root);
     if let Err(error) = paths.ensure() {
-        eprintln!("[miyin] 建数据目录没成功（{error}）：临时文件写入可能失败");
+        tracing::warn!("建数据目录没成功（{error}）：临时文件写入可能失败");
     }
+
+    // 日志订阅器：从这里开始，所有 tracing 都落 `<数据根>/logs/miyin-launcher.log`
+    //（按日滚动，旧文件保留 LOG_RETENTION_DAYS 天，见 [`logging`]）。
+    let _log_guard = logging::init(&paths.logs);
+    tracing::info!(
+        "弥音启动器启动：数据根 {}（日志按日滚动，保留 {} 天）",
+        paths.root.display(),
+        logging::LOG_RETENTION_DAYS
+    );
+    // 提权助手 spawn 时继承环境：助手进程靠它找到日志目录（见 logging::init_for_worker）
+    // SAFETY: 启动早期、尚未启动其它线程；worker 进程从本进程继承环境。
+    unsafe {
+        std::env::set_var(logging::LOG_DIR_ENV, &paths.logs);
+    }
+    // 数据根迁移是启动期大事，说明带过来落一条日志（订阅器现在才刚就绪）
+    if !migration_note.is_empty() {
+        tracing::info!("{migration_note}");
+    }
+
+    // 低完整性目录（安全软件保护区、某些沙箱工作区）里的 exe 会被 Windows 以 Low 完整性
+    // 启动：写不了 WebView2 profile，窗口必然建不出来。这里先给明确原因，别让用户猜。
+    #[cfg(windows)]
+    if platform::is_low_integrity() {
+        let text = "启动器正在以低完整性（Low integrity）运行。\n\n".to_string()
+            + "通常是因为程序被解压在受限制的目录（安全软件保护的项目目录、某些沙箱工作区等），"
+            + "这种权限下 WebView2 无法创建缓存。\n\n请把压缩包解压到普通文件夹（桌面、D:\\Games 等）"
+            + "再运行；不要直接放在受保护的工作目录里。";
+        tracing::warn!("{text}");
+        platform::fatal_dialog(&text);
+        std::process::exit(1);
+    }
+
     // 更新脚本会把启动器从 temp/updates/ 里拉起来，而 temp/ 每次启动都会被清空：
     // 进程的当前目录一旦消失，之后 CreateProcess 拉子进程（7-Zip、游戏）就报「找不到指定的文件」。
     if std::env::current_dir()
@@ -422,12 +460,12 @@ pub fn run() {
     }
     match paths.sweep_temp() {
         Ok(0) => {}
-        Ok(removed) => eprintln!("[miyin] 清理临时目录：{removed} 项"),
-        Err(error) => eprintln!("[miyin] 清理临时目录失败：{error}"),
+        Ok(removed) => tracing::info!("清理临时目录：{removed} 项"),
+        Err(error) => tracing::warn!("清理临时目录失败：{error}"),
     }
     match paths.remove_legacy_dirs() {
         0 => {}
-        removed => eprintln!("[miyin] 清理旧目录：{removed} 项"),
+        removed => tracing::info!("清理旧目录：{removed} 项"),
     }
     // SAFETY: 启动早期、尚未启动其它线程；worker 进程从本进程继承环境。
     unsafe {
@@ -445,20 +483,20 @@ pub fn run() {
     #[cfg(windows)]
     {
         match platform::webview2_version() {
-            Some(version) => eprintln!("[miyin] WebView2 {version}"),
+            Some(version) => tracing::info!("WebView2 {version}"),
             None => {
                 if let Err(reason) = webview2_install::ensure_runtime(&paths.temp) {
-                    eprintln!("[miyin] WebView2 自动补全没完成：{reason}");
+                    tracing::error!("WebView2 自动补全没完成：{reason}");
                     return;
                 }
             }
         }
         // 调试开关：这台机器已经装了运行时，用 MIYIN_WEBVIEW2_DEMO=1 强制再走一遍安装界面
-        if webview2_install::demo_mode() {
-            if let Err(reason) = webview2_install::ensure_runtime(&paths.temp) {
-                eprintln!("[miyin] WebView2 演示流程没走完：{reason}");
-                return;
-            }
+        if webview2_install::demo_mode()
+            && let Err(reason) = webview2_install::ensure_runtime(&paths.temp)
+        {
+            tracing::warn!("WebView2 演示流程没走完：{reason}");
+            return;
         }
     }
 
@@ -467,7 +505,7 @@ pub fn run() {
             // 托盘：进程活着就让用户看得见、能右键退出 —— 窗口万一没起来（WebView2 失败等）
             // 也不会只剩一个没有界面的后台进程，用户能自己关掉。
             if let Err(error) = setup_tray(app.handle()) {
-                eprintln!("[miyin] 托盘创建失败：{error}");
+                tracing::error!("托盘创建失败：{error}");
             }
 
             // 窗口是 Tauri 在建 setup 之前按配置建的；到这里一个都没有，说明 WebView2 起不来
@@ -480,7 +518,7 @@ pub fn run() {
                 .any(|window| window.hwnd().is_ok());
             if !window_visible {
                 return Err(std::io::Error::other(
-                    "窗口没有创建成功：WebView2 无法启动。\n\n"                     .to_string()
+                    "窗口没有创建成功：WebView2 无法启动。\n\n".to_string()
                         + "常见原因：启动器被放在受限制的目录（例如被安全软件保护的项目目录），"
                         + "WebView2 建不了缓存。请解压到普通文件夹（桌面、Games 目录等）再试；"
                         + "或确认系统已安装 WebView2 运行时。",
@@ -498,8 +536,11 @@ pub fn run() {
             // 让它不像浏览器：关掉 WebView2 自己的浏览器加速键（见 tame_webview）
             #[cfg(windows)]
             for (label, window) in app.webview_windows() {
-                if let Err(error) = window.with_webview(|webview| platform::tame_webview(&webview)) {
-                    eprintln!("[miyin] 拿不到 webview（{label}）：{error}；浏览器快捷键兜底交给页面里的拦截");
+                if let Err(error) = window.with_webview(|webview| platform::tame_webview(&webview))
+                {
+                    tracing::warn!(
+                        "拿不到 webview（{label}）：{error}；浏览器快捷键兜底交给页面里的拦截"
+                    );
                 }
             }
 
@@ -528,7 +569,7 @@ pub fn run() {
                     }
                     Err(payload) => {
                         let text = panic_text(&*payload);
-                        eprintln!("[miyin] 启动失败：{text}");
+                        tracing::error!("启动失败：{text}");
                         mark_boot_failed(&handle, text);
                     }
                 }
@@ -706,7 +747,9 @@ pub fn run() {
                  2. 缺少 WebView2 运行时 —— 正常情况下启动器会自动安装，装完重开即可。\n\n\
                  日志：程序旁边的 {CRASH_LOG}（如果存在）"
             );
-            eprintln!("[miyin] {text}");
+            // 订阅器多半已经就绪（build 失败发生在日志初始化之后）；万一是更早的失败，
+            // release 没有控制台，这行跟原来一样等于没写，但 fatal_dialog 兜着。
+            tracing::error!("{text}");
             platform::fatal_dialog(&text);
             std::process::exit(1);
         }
@@ -752,6 +795,8 @@ fn request_quit(app: &tauri::AppHandle) {
         }
         state.companion.stop_all(app);
     }
+    // 退出落一条日志：会话的终点在文件里能对上起点（C1 验收项）
+    tracing::info!("退出启动器");
     app.exit(0);
 }
 
@@ -790,6 +835,7 @@ fn setup_tray(app: &tauri::AppHandle) -> tauri::Result<()> {
         builder = builder.icon(icon.clone());
     }
     builder.build(app)?;
+    tracing::info!("托盘已创建");
     Ok(())
 }
 
@@ -800,6 +846,6 @@ fn show_main_window(app: &tauri::AppHandle) {
         let _ = window.unminimize();
         let _ = window.set_focus();
     } else {
-        eprintln!("[miyin] 主窗口已经不在了");
+        tracing::warn!("主窗口已经不在了");
     }
 }

@@ -134,7 +134,7 @@ pub(crate) fn claim_single_instance() -> bool {
             }
             Err(error) => {
                 // 连内核对象都建不出来：宁可放过（否则用户永远打不开），只记一笔
-                eprintln!("[miyin] 单实例锁拿不到：{error}");
+                tracing::warn!("单实例锁拿不到：{error}");
                 true
             }
         }
@@ -293,10 +293,10 @@ pub(crate) fn tame_webview(webview: &tauri::webview::PlatformWebview) {
         match settings.cast::<ICoreWebView2Settings3>() {
             Ok(settings3) => {
                 if let Err(error) = settings3.SetAreBrowserAcceleratorKeysEnabled(false) {
-                    eprintln!("[miyin] 关 WebView2 浏览器加速键失败：{error}");
+                    tracing::warn!("关 WebView2 浏览器加速键失败：{error}");
                 }
             }
-            Err(error) => eprintln!("[miyin] WebView2 太旧，拿不到 Settings3：{error}"),
+            Err(error) => tracing::warn!("WebView2 太旧，拿不到 Settings3：{error}"),
         }
     }
 }
@@ -395,7 +395,7 @@ pub(crate) fn install_crash_hook() {
         let message = panic_text(info.payload());
         let text = format!("[线程 {name}] {location}\n{message}");
 
-        eprintln!("[miyin] panic：{text}");
+        tracing::error!("panic：{text}");
         append_crash_log(&text);
 
         // 后台启动线程的 panic 有更合适的出口（boot_ready -> 界面上那页失败说明）

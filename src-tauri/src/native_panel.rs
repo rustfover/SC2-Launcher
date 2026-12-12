@@ -156,7 +156,7 @@ fn open_native_panel(
         return Ok(());
     }
 
-    eprintln!("[miyin] 托管窗口：开始创建 {title}");
+    tracing::info!("托管窗口：开始创建 {title}");
     let target = WebviewUrl::App("native.html".into());
     let mut builder = WebviewWindowBuilder::new(&app, LABEL, target)
         .title(title)
@@ -185,11 +185,11 @@ fn open_native_panel(
     // 窗口是异步建出来的：句柄要等一会儿，立刻取会报 the underlying handle is not available
     std::thread::spawn(move || {
         let Some(host) = wait_handle(&window) else {
-            eprintln!("[miyin] 托管窗口：等不到窗口句柄");
+            tracing::warn!("托管窗口：等不到窗口句柄");
             let _ = app.emit_to(LABEL, "native://failed", "托管窗口没有建出来".to_string());
             return;
         };
-        eprintln!("[miyin] 托管窗口：句柄 {host:x}");
+        tracing::info!("托管窗口：句柄 {host:x}");
         let top = (TOPBAR_HEIGHT * window.scale_factor().unwrap_or(1.0)).round() as i32;
         embed(app, host, top, exe, envs);
     });
@@ -256,7 +256,7 @@ fn prepare_launch(
         let path = root.join(&config.file);
         match miyin_core::safety::ensure_within(root, &path) {
             Ok(path) => write_ini_keys(&path, &set),
-            Err(error) => eprintln!("[miyin] 清单里的配置文件路径无效：{error}"),
+            Err(error) => tracing::warn!("清单里的配置文件路径无效：{error}"),
         }
     }
     envs
@@ -343,16 +343,16 @@ fn embed(app: AppHandle, host: isize, top: i32, exe: PathBuf, envs: Vec<(String,
     if let Ok(mut slot) = CHILD_PID.lock() {
         *slot = Some(child.id());
     }
-    eprintln!("[miyin] 托管窗口：子进程 pid={}", child.id());
+    tracing::info!("托管窗口：子进程 pid={}", child.id());
 
     let Some(window) = wait_for_window(child.id(), 60) else {
-        eprintln!("[miyin] 托管窗口：没找到它的窗口");
+        tracing::warn!("托管窗口：没找到它的窗口");
         let _ = child.kill();
         return;
     };
     // 它是按自己的尺寸/位置建的，先藏起来 —— 否则会在屏幕中间闪一下再被收进我们的窗口。
     hide_window(window);
-    eprintln!("[miyin] 托管窗口：找到子窗口 {window:x}");
+    tracing::info!("托管窗口：找到子窗口 {window:x}");
     // 外壳的 webview 刚建出来，等它出现再裁
     for _ in 0..20 {
         if find_child_class(host, "WRY_WEBVIEW").is_some() {

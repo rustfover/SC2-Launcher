@@ -286,6 +286,7 @@ fn copy_stripped(source: &Path, destination: &Path, strip: usize) -> Result<()> 
             total_files: total,
             bytes: 0,
             stage: crate::progress::Stage::Install,
+            note: None,
         });
     }
 

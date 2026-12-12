@@ -35,15 +35,19 @@ pub(crate) fn run_if_requested() -> bool {
         return false;
     };
 
+    // 助手进程也落日志：目录由父进程启动时塞进 MIYIN_LOG_DIR、spawn 时继承
+    //（见 logging::init_for_worker）。guard 活到本函数结束，serve 跑完进程就退。
+    let _log_guard = crate::logging::init_for_worker();
+
     #[cfg(windows)]
     if let Err(error) = server::serve(&invocation.pipe, &invocation.nonce) {
-        // release 没有控制台；UI 那边看不到这条消息时，至少这里留一行
-        eprintln!("[miyin] 提权助手退出：{error}");
+        // UI 那边只看得到「提权失败」；为什么失败，落日志才能查
+        tracing::error!("提权助手退出：{error}");
     }
     #[cfg(not(windows))]
     {
         let _ = (&invocation.pipe, &invocation.nonce);
-        eprintln!("[miyin] 提权助手只在 Windows 上支持");
+        tracing::error!("提权助手只在 Windows 上支持");
     }
 
     true

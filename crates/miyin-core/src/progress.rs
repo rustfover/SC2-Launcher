@@ -46,7 +46,14 @@ pub struct Snapshot {
     pub bytes: u64,
     /// 现在处在哪个阶段。
     pub stage: Stage,
+    /// 快照附带的提示（见 [`NOTE_MANY_FILES`]）：不是进度，是给上层的额外说明，
+    /// 上层（订阅了进度通道的地方）负责把它转成用户能看见的文案。core 自己不打日志
+    /// （C3 硬标准：不依赖任何日志 crate），一次性说明就走这条通道。
+    pub note: Option<&'static str>,
 }
+
+/// 提示标签：包内文件数超过常规阈值，导入会比较慢。数量在快照的 `files` 字段里。
+pub const NOTE_MANY_FILES: &str = "many-files";
 
 /// 这次导入的接收者（每条线程一个）。
 type Reporter = Box<dyn FnMut(Snapshot)>;

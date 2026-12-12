@@ -86,7 +86,7 @@ pub(crate) fn ensure_runtime(temp_root: &Path) -> Result<(), String> {
     let result = Arc::new(Mutex::new(None));
 
     let Ok(window) = create_window(progress.clone(), cancel.clone(), result.clone()) else {
-        eprintln!("[miyin] 原生进度窗没能建出来，退回消息框");
+        tracing::warn!("原生进度窗没能建出来，退回消息框");
         return headless(progress, cancel, temp_root);
     };
 
@@ -204,7 +204,7 @@ fn download(
             response.status()
         ));
     }
-    eprintln!("[miyin] WebView2 安装包地址：{}", response.url());
+    tracing::info!("WebView2 安装包地址：{}", response.url());
 
     let total = response.content_length();
     let (path, mut file) = setup_file(temp_root)?;
@@ -258,7 +258,7 @@ fn setup_file(temp_root: &Path) -> Result<(PathBuf, std::fs::File), String> {
         }
         match std::fs::File::create(&path) {
             Ok(file) => return Ok((path, file)),
-            Err(error) => eprintln!("[miyin] 安装包写不进去 {}：{error}", path.display()),
+            Err(error) => tracing::warn!("安装包写不进去 {}：{error}", path.display()),
         }
     }
     Err(format!(
@@ -280,7 +280,7 @@ fn install(setup: &Path) -> Result<(), String> {
         }
     }
 
-    eprintln!("[miyin] 静默安装没直接成功（{last}），改用 UAC 提权");
+    tracing::warn!("静默安装没直接成功（{last}），改用 UAC 提权");
     elevate(setup)
 }
 

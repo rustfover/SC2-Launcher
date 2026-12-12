@@ -201,11 +201,21 @@ pub(crate) fn import_package(
     let mut last_sent: Option<std::time::Instant> = None;
     let progress_app = app.clone();
     let report = move |snapshot: miyin_core::progress::Snapshot| {
-        if let Some(at) = last_sent {
-            if at.elapsed() < std::time::Duration::from_millis(80) && snapshot.percent != Some(100)
-            {
-                return;
+        // core 不打日志，一次性的说明（如「文件很多，导入会比较慢」）经快照的
+        // note 字段过来：落日志 + 发事件给界面，不挤占进度条的节流节奏。
+        if let Some(note) = snapshot.note {
+            if note == miyin_core::progress::NOTE_MANY_FILES {
+                let text = format!("这个包文件很多（{} 个），导入会比较慢", snapshot.files);
+                tracing::warn!("{text}");
+                let _ = progress_app.emit("import://note", text);
             }
+            return;
+        }
+        if let Some(at) = last_sent
+            && at.elapsed() < std::time::Duration::from_millis(80)
+            && snapshot.percent != Some(100)
+        {
+            return;
         }
         last_sent = Some(std::time::Instant::now());
         let _ = progress_app.emit(
@@ -599,7 +609,7 @@ pub(crate) fn launch_game(state: State<'_, AppState>) -> Result<(), String> {
     // 模组由启动器负责：点「启动游戏」也先把已启用版本的模组铺齐 ——
     // 不能只靠启动时那一次（用户可能刚挂了新模组）。失败不拦启动。
     if let Err(error) = miyin_core::library::activation::sync_mods(&state.library, &installation) {
-        eprintln!("[miyin] 启动前的模组挂载失败：{error}");
+        tracing::warn!("启动前的模组挂载失败：{error}");
     }
     let _ = miyin_core::library::mods::sync(state.library.root(), &installation);
 
