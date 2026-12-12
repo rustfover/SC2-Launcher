@@ -113,7 +113,9 @@ pub(crate) fn claim_single_instance() -> bool {
     // 「已有实例」分支用完立刻关掉。
     unsafe {
         SetLastError(WIN32_ERROR(0));
-        if let Ok(handle) = CreateMutexW(None, true, w!("Local\\io.github.rustfover.ruststar.single")) {
+        if let Ok(handle) =
+            CreateMutexW(None, true, w!("Local\\io.github.rustfover.ruststar.single"))
+        {
             if GetLastError() == ERROR_ALREADY_EXISTS {
                 let _ = CloseHandle(handle);
                 return false;
@@ -125,7 +127,12 @@ pub(crate) fn claim_single_instance() -> bool {
 
         // CreateMutexW 用不了（极老系统 / 受限沙箱）时退回事件对象
         SetLastError(WIN32_ERROR(0));
-        match CreateEventW(None, false, false, w!("Local\\io.github.rustfover.ruststar.single")) {
+        match CreateEventW(
+            None,
+            false,
+            false,
+            w!("Local\\io.github.rustfover.ruststar.single"),
+        ) {
             Ok(handle) => {
                 if GetLastError() == ERROR_ALREADY_EXISTS {
                     let _ = CloseHandle(handle);
@@ -325,7 +332,7 @@ fn crash_log_paths() -> Vec<PathBuf> {
     paths
 }
 
-/// 往数据根 `logs/`（不可写时退到 exe 同级）的 `miyin-crash.log` 追加一段现场。
+/// 往数据根 `logs/`（不可写时退到 exe 同级）的 `ruststar-crash.log` 追加一段现场。
 /// 写不进去就算了 —— 这里**绝不能**再出事。
 fn append_crash_log(text: &str) {
     let at = std::time::SystemTime::now()

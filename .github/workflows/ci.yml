@@ -114,6 +114,6 @@ jobs:
           $exe = 'target/release/ruststar-launcher.exe'
           if (-not (Test-Path $exe)) { throw "没找到 $exe" }
           $size = (Get-Item $exe).Length / 1MB
-          Write-Host "产物大小: $[math]::Round($size, 2) MB"
+          Write-Host "产物大小: $([math]::Round($size, 2)) MB"
           # 只嵌了壳的话只有 7 MB 出头；带上前端会明显更大
           if ($size -lt 8) { throw 'exe 太小了，前端多半没内嵌进去' }

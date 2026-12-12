@@ -335,8 +335,7 @@ fn seed_legacy_named(base: &Path) -> PathBuf {
     std::fs::create_dir_all(legacy.join("campaigns").join("wol")).expect("旧数据");
     std::fs::write(legacy.join("library.json"), b"{\"slots\":{}}").expect("旧索引");
     std::fs::write(legacy.join("installed.json"), b"[]").expect("安装清单");
-    std::fs::write(legacy.join("campaigns").join("wol").join("a.txt"), b"hello")
-        .expect("版本内容");
+    std::fs::write(legacy.join("campaigns").join("wol").join("a.txt"), b"hello").expect("版本内容");
     legacy
 }
 
@@ -393,7 +392,11 @@ fn named_legacy_migration_is_idempotent() {
     assert!(!legacy.exists());
 
     let second = crate::library::resolve_data_root(&installation, &exe, None);
-    assert!(!second.migrated, "第二次启动不该再有迁移动作：{}", second.note);
+    assert!(
+        !second.migrated,
+        "第二次启动不该再有迁移动作：{}",
+        second.note
+    );
     assert!(second.migration_error.is_none());
     assert!(second.legacy.is_none(), "旧目录已经不在，不该再报迁移源");
     assert_eq!(second.root, new_root(base.path()));
@@ -408,7 +411,8 @@ fn named_legacy_wins_over_the_green_data_dir() {
     std::fs::create_dir_all(&green).expect("绿色版数据");
     std::fs::write(green.join("library.json"), b"GREEN").expect("绿色版索引");
 
-    let plan = crate::library::resolve_data_root(&installation(base.path()), &exe(base.path()), None);
+    let plan =
+        crate::library::resolve_data_root(&installation(base.path()), &exe(base.path()), None);
     assert!(plan.migrated, "{}", plan.note);
     assert_eq!(plan.legacy.as_deref(), Some(legacy.as_path()));
     assert!(
@@ -609,5 +613,8 @@ fn c11_drill_migrates_a_full_copy_of_the_real_data_root() {
         after.iter().any(|(path, _)| path.starts_with("campaigns/")),
         "战役库目录必须在"
     );
-    println!("演练结论：{} 个文件全部逐文件比对一致（md5），迁移完成。", after.len());
+    println!(
+        "演练结论：{} 个文件全部逐文件比对一致（md5），迁移完成。",
+        after.len()
+    );
 }

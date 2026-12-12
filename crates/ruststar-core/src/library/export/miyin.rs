@@ -36,7 +36,7 @@ use super::{
 
 /// 我们自己的数据放这个目录，避免和 CCM 抢位置。
 ///
-/// 旧品牌导出物用的是 `RustStar/`；导入侧（`campaign::package::payloads`）
+/// 旧品牌导出物用的是 `Miyin/`；导入侧（`campaign::package::payloads`）
 /// 对两个名字都认，导出侧只写新名字。
 pub const EXPORT_DIR: &str = "RustStar";
 

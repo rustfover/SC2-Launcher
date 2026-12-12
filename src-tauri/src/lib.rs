@@ -60,7 +60,7 @@ const LEGACY_IDENTIFIER: &str = "net.miyin.launcher";
 const NETWORK_FILE: &str = "network.json";
 
 /// panic 现场记录的位置（exe 同级）。release 没有控制台，用户报障只能靠它。
-pub(crate) const CRASH_LOG: &str = "miyin-crash.log";
+pub(crate) const CRASH_LOG: &str = "ruststar-crash.log";
 
 pub(crate) struct AppState {
     installation: Mutex<Option<Installation>>,
@@ -111,7 +111,12 @@ impl AppState {
     ///
     /// 安装位置和数据根在 [`run`] 里就已经定好了（要先把旧配置 / 注册表 / 用户手选跑完，
     /// 还要把旧 `data/` 搬过来）—— 这里不再自己 resolve，免得两条路各说各话。
-    fn bootstrap(installation: Installation, paths: DataPaths, config_path: PathBuf) -> Self {
+    fn bootstrap(
+        installation: Installation,
+        paths: DataPaths,
+        config_path: PathBuf,
+        migration_error: Option<String>,
+    ) -> Self {
         let data_root = paths.root.clone();
         // 网络设置与既有配置放同一目录
         let network_path = config_path
@@ -124,6 +129,11 @@ impl AppState {
             .unwrap_or_default();
 
         let library = Library::new(data_root);
+
+        // 数据根迁移失败（旧数据没搬进来）也要让界面知道：复用 take_mount_warnings
+        // 这条现成通道，前端启动完一次取走；ERROR 级日志已在 [`run`] 里落过，这里不重复。
+        let migration_warning =
+            migration_error.map(|error| format!("数据迁移未完成，旧数据没有搬入：{error}"));
 
         // **启动时自动挂载模组**：用户不该为了「重装过 / Mods 被删过 / 上次没铺完」
         // 再去点一次启用。失败不拦启动 —— 但也不能静默：release 没有控制台，
@@ -169,7 +179,12 @@ impl AppState {
             network: Mutex::new(network),
             network_path,
             staged: Mutex::new(None),
-            mount_warnings: Mutex::new(mount_warnings),
+            mount_warnings: Mutex::new(
+                migration_warning
+                    .into_iter()
+                    .chain(mount_warnings)
+                    .collect(),
+            ),
             dev_cancel: std::sync::atomic::AtomicBool::new(false),
             companion: commands::companion::CompanionPanel::default(),
         }
@@ -340,7 +355,10 @@ fn migrate_config_files(old_dir: &Path, new_dir: &Path) -> (String, String) {
     if let Err(error) = std::fs::create_dir_all(new_dir) {
         return (
             String::new(),
-            format!("建新配置目录 {} 失败（{error}），将按全新安装处理", new_dir.display()),
+            format!(
+                "建新配置目录 {} 失败（{error}），将按全新安装处理",
+                new_dir.display()
+            ),
         );
     }
     let entries = match std::fs::read_dir(old_dir) {
@@ -348,8 +366,11 @@ fn migrate_config_files(old_dir: &Path, new_dir: &Path) -> (String, String) {
         Err(error) => {
             return (
                 String::new(),
-                format!("读旧配置目录 {} 失败（{error}），将按全新安装处理", old_dir.display()),
-            )
+                format!(
+                    "读旧配置目录 {} 失败（{error}），将按全新安装处理",
+                    old_dir.display()
+                ),
+            );
         }
     };
     let mut copied = Vec::new();
@@ -481,8 +502,12 @@ fn resolve_installation() -> Option<Installation> {
 /// 安装 + 数据根。exe 旁边若还留着旧 `data/`，core 会在这里整个搬过去。
 ///
 /// 返回第三项是迁移说明：订阅器这时还没初始化（日志目录就来自这里算出的数据根），
-/// 所以搬没搬的说明带回去、等日志初始化完再落盘。
-fn resolve_installation_and_root(executable: &Path) -> Option<(Installation, PathBuf, String)> {
+/// 所以搬没搬的说明带回去、等日志初始化完再落盘。第四项是迁移失败的原因（
+/// `Some` = 旧数据没搬过来，见 [`ruststar_core::library::DataRootPlan::migration_error`]），
+/// 同样带回日志通道处理。
+fn resolve_installation_and_root(
+    executable: &Path,
+) -> Option<(Installation, PathBuf, String, Option<String>)> {
     let configured = config_dir()
         .map(|dir| load_config(&dir.join("config.json")).data_root)
         .unwrap_or_default();
@@ -497,7 +522,8 @@ fn resolve_installation_and_root(executable: &Path) -> Option<(Installation, Pat
     } else {
         String::new()
     };
-    Some((installation, plan.root, note))
+    let migration_error = plan.migration_error.take();
+    Some((installation, plan.root, note, migration_error))
 }
 
 /// 启动应用。
@@ -543,7 +569,7 @@ pub fn run() {
     // 安装位置 + 数据根（exe 旁边那份旧 data/ 在这里搬过去）。
     // 放在低完整性检查**之前**：日志要落数据根的 logs/，订阅器必须等数据根定下来
     // 才能初始化，否则下面这些启动期原因（低完整性、迁移）一条都留不下来。
-    let Some((installation, data_root, migration_note)) =
+    let Some((installation, data_root, migration_note, migration_error)) =
         resolve_installation_and_root(&executable)
     else {
         return;
@@ -571,6 +597,11 @@ pub fn run() {
     // 数据根迁移是启动期大事，说明带过来落一条日志（订阅器现在才刚就绪）
     if !migration_note.is_empty() {
         tracing::info!("{migration_note}");
+    }
+    // 迁移没完成（旧数据没搬进来）比「没搬过」严重得多：ERROR 落日志，正文经
+    // bootstrap 攒进 mount_warnings，前端启动完用 take_mount_warnings 一次取走。
+    if let Some(error) = &migration_error {
+        tracing::error!("数据迁移未完成，旧数据没有搬入：{error}");
     }
     // 旧 identifier 配置目录的迁移结论（订阅器之前跑的，说明现在才落得下来）
     if !legacy_config_info.is_empty() {
@@ -707,7 +738,7 @@ pub fn run() {
                 PANIC_QUIET.with(|quiet| quiet.set(true));
 
                 match std::panic::catch_unwind(move || {
-                    AppState::bootstrap(installation, paths, config_path)
+                    AppState::bootstrap(installation, paths, config_path, migration_error)
                 }) {
                     Ok(state) => {
                         handle.manage(state);
@@ -1004,12 +1035,18 @@ mod tests {
     fn legacy_config_files_are_copied() {
         let old = tempfile::tempdir().unwrap();
         let new = tempfile::tempdir().unwrap();
-        std::fs::write(old.path().join("config.json"), r#"{"game_root":"C:\\Games\\SC2"}"#)
-            .unwrap();
+        std::fs::write(
+            old.path().join("config.json"),
+            r#"{"game_root":"C:\\Games\\SC2"}"#,
+        )
+        .unwrap();
         std::fs::write(old.path().join("network.json"), r#"{"channel":"stable"}"#).unwrap();
 
         let (info, warn) = migrate_config_files(old.path(), new.path());
-        assert!(info.contains("config.json") && info.contains("network.json"), "{info}");
+        assert!(
+            info.contains("config.json") && info.contains("network.json"),
+            "{info}"
+        );
         assert!(warn.is_empty());
         assert!(new.path().join("config.json").is_file());
         assert!(new.path().join("network.json").is_file());
