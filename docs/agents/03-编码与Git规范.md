@@ -94,13 +94,15 @@ CI 红着也能进仓库，出了事只能靠回忆当时干了什么。
 2. 写发行说明 `docs/release-notes/v<版本>.md` —— CI 会把它作为 Release 正文，
    **文件名必须与 tag 完全对应**（`v0.1.0a2` 对 `v0.1.0a2.md`）。
 3. 更新 `CHANGELOG.md`。
-4. 发版准备开一个短分支 → `main` 的 PR（`main` 受保护，推不上去）：
+4. **点一遍本版用户可见的全部外链**（发行说明、启动公告、界面入口）——
+   批量替换/改名产出的链接只保证字面一致，不保证可达（坑台账 22）。
+5. 发版准备开一个短分支 → `main` 的 PR（`main` 受保护，推不上去）：
 
    ```bash
    gh pr create --base main --head chore/release-0.1.0a4 --title "chore(release): 版本升到 0.1.0a4"
    ```
 
-5. 合并后**从 `main` 打 tag** 并推送，`.github/workflows/release.yml` 会自动构建
+6. 合并后**从 `main` 打 tag** 并推送，`.github/workflows/release.yml` 会自动构建
    Windows 绿色版并附到 Release。版本号里带字母的（`0.1.0a2` / `0.1.0-alpha.2`）
    会**自动标成预发行**：
 

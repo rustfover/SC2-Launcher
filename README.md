@@ -41,7 +41,7 @@
 ## 快速开始
 
 从 [Releases](https://github.com/rustfover/SC2-Launcher/releases) 下载
-`肥鱼启动器-<版本>-win64.zip`，解压到普通文件夹后双击 `肥鱼启动器.exe`。
+`RustStar_x64_<版本>.zip`，解压到普通文件夹后双击 `肥鱼启动器.exe`。
 
 - **免安装**，绿色版压缩包包含启动器和 [metadata 编写约定](docs/metadata.md)。战役库默认位于星际争霸 II 安装目录同级的 `ruststar_data/`。
 - 首次启动会自动从注册表找星际争霸 II；找不到就在「设置」里手动指定游戏根目录。
