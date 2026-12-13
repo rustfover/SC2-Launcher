@@ -11,7 +11,7 @@ import { isDevMode, setDevMode, useDevMode } from "./devMode";
  * 开发者模式存在 localStorage 里 —— 读写的每一处都可能碰上隐私模式
  * （读抛、写抛）。这两条路径都不许把异常放出来：一个开关失败不该让设置页崩掉。
  */
-const KEY = "miyin.devMode";
+const KEY = "ruststar.devMode";
 
 const mounted: Array<() => Promise<void>> = [];
 

@@ -11,7 +11,7 @@ const fixture = (name: string): unknown =>
 describe("companion 演示状态", () => {
   it("演示包使用 format 3 与嵌套 companion v1 清单", () => {
     expect(fixture("metadata.json")).toMatchObject({
-      miyin: { format: 3, companion: { version: 1, manifest: "package.json" } },
+      ruststar: { format: 3, companion: { version: 1, manifest: "package.json" } },
     });
     expect(fixture("package.json")).toMatchObject({
       content: { root: "." },

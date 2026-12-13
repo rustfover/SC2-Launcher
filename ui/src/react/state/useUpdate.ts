@@ -8,7 +8,7 @@ import { appendLog } from "./log";
 import type { Notify } from "./useNotify";
 
 /** 「不再提示」记在这里；只记版本号，下次开新版还会提示。 */
-const MUTED_KEY = "miyin.update.mutedVersion";
+const MUTED_KEY = "ruststar.update.mutedVersion";
 
 /** 读「不再提示这个版本」。隐私模式之类不让读，当没设过。 */
 export function readMutedVersion(): string {

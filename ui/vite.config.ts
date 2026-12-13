@@ -7,7 +7,7 @@ import { defineConfig } from "vite";
 // 源码没变时两次构建名字一样，看起来就像没更新）。
 const buildStamp = new Date().toISOString();
 
-// 弥音启动器前端构建配置。
+// 锈星启动器前端构建配置。
 // - 固定端口，便于 Tauri 的 devUrl 与浏览器调试模式共用
 // - 构建目标对齐 WebView2（Chromium 110+）
 export default defineConfig({
@@ -19,7 +19,7 @@ export default defineConfig({
   plugins: [
     tailwindcss(),
     {
-      name: "miyin-build-info",
+      name: "ruststar-build-info",
       closeBundle() {
         writeFileSync(
           new URL("./dist/BUILD-INFO.txt", import.meta.url),
@@ -29,7 +29,7 @@ export default defineConfig({
       },
     },
   ],
-  define: { __MIYIN_BUILD__: JSON.stringify(buildStamp) },
+  define: { __RUSTSTAR_BUILD__: JSON.stringify(buildStamp) },
   clearScreen: false,
   server: {
     port: 5183,

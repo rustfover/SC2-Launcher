@@ -18,15 +18,15 @@ export const BACKDROP = "/backdrop.jpg";
 export const LOGO = "/campaigns/sc2-logo.png";
 
 /** 肥鱼立绘（本项目的看板娘）。 */
-export const MIYIN = {
+export const RUSTSTAR = {
   /** 眨眼比心 —— 封面看板娘。 */
-  wink: "/miyin/wink.png",
+  wink: "/ruststar/wink.png",
   /** Q 版握拳 —— 小尺寸吉祥物。 */
-  chibi: "/miyin/chibi.png",
+  chibi: "/ruststar/chibi.png",
   /** 特写 —— 关于页立绘。 */
-  portrait: "/miyin/portrait.png",
+  portrait: "/ruststar/portrait.png",
   /** 哭脸 —— 空状态与错误提示。 */
-  cry: "/miyin/cry.png",
+  cry: "/ruststar/cry.png",
 } as const;
 
 /** 把 CampaignType 归一化成字符串键（Other 变体统一为 other）。 */

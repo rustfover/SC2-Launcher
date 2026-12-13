@@ -51,11 +51,11 @@ export const installDemo = {
     delay({
       ok: true,
       checks: [
-        "当前可用：D:\\demo\\miyin_launcher_data\\tools\\7zip-2409-cli\\7z.exe",
-        "D:\\demo\\miyin_launcher_data\\tools\\7zip-2409-cli：就绪",
-        "日志：D:\\demo\\miyin_launcher_data\\logs\\sevenzip.log",
+        "当前可用：D:\\demo\\ruststar_launcher_data\\tools\\7zip-2409-cli\\7z.exe",
+        "D:\\demo\\ruststar_launcher_data\\tools\\7zip-2409-cli：就绪",
+        "日志：D:\\demo\\ruststar_launcher_data\\logs\\sevenzip.log",
       ],
-      console: "D:\\demo\\miyin_launcher_data\\tools\\7zip-2409-cli\\7z.exe",
+      console: "D:\\demo\\ruststar_launcher_data\\tools\\7zip-2409-cli\\7z.exe",
     } as SevenZipStatus),
   repairSevenZip: () => delay({ ok: true, checks: ["当前可用：演示模式"], console: null } as SevenZipStatus),
   // 演示模式没有真实挂载，自然没有启动挂载警告

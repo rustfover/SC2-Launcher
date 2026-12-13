@@ -171,7 +171,7 @@ const desktop: LauncherApi = {
       variantId,
       destination,
       mergePatches,
-      format: format ?? "miyin",
+      format: format ?? "ruststar",
     }),
   pickExportPath: (defaultName) => invoke<string | null>("pick_export_path", { defaultName }),
 

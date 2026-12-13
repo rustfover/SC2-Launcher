@@ -35,14 +35,14 @@ CurseForge 的整合包早就用一条规则解决了同一类问题：`manifest
 
 ### 1.1 声明
 
-JSON（`metadata.json` 的 `miyin` 对象里）：
+JSON（`metadata.json` 的 `ruststar` 对象里）：
 
 ```json
 {
   "name": "复刻战役",
   "author": "某人",
   "campaign": "custom",
-  "miyin": {
+  "ruststar": {
     "format": 2,
     "overrides": [
       { "from": "overrides" },
@@ -64,7 +64,7 @@ format=2
 ```
 
 > txt 形式**只能表达原样覆盖**：`key=value` 一行写不下 `to`。
-> 另外 `format` 是 `miyin.format` 在 txt 里的写法 —— v2 的文档里没有这个键，v3 补上（见 §3）。
+> 另外 `format` 是 `ruststar.format` 在 txt 里的写法 —— v2 的文档里没有这个键，v3 补上（见 §3）。
 
 ### 1.2 两种规则，够用了
 
@@ -140,11 +140,11 @@ v2 的行为**一个字节都不改**：
 
 ## 3. 版本协商
 
-- 只有声明了 `overrides` 的包才需要 `miyin.format = 2`；其它包继续写 1。
-- 老启动器（`MIYIN_FORMAT_VERSION = 1`）见到 `format: 2` 会**明确拒绝**
+- 只有声明了 `overrides` 的包才需要 `ruststar.format = 2`；其它包继续写 1。
+- 老启动器（`RUSTSTAR_FORMAT_VERSION = 1`）见到 `format: 2` 会**明确拒绝**
   （`campaign/package/declared.rs`：*该包使用了更新的扩展格式…*），而不是照旧算落点、装到错地方。
   这正是 v2 §0 目标 3 想要的行为。
-- **txt 形式没有这层保护**：JSON 才有 `miyin.format`，`metadata.txt` 里的键老启动器一律当
+- **txt 形式没有这层保护**：JSON 才有 `ruststar.format`，`metadata.txt` 里的键老启动器一律当
   "不认识的键"忽略。所以：
 
   | 包 | 老启动器会怎样 |
@@ -164,7 +164,7 @@ v2 的行为**一个字节都不改**：
 ├── metadata.txt            # CCM 读这个
 ├── paiur01.SC2Map          # 平铺的地图（老工具能看见的那部分）
 ├── RustStar/
-│   ├── metadata.json       # 完整数据，含 miyin.overrides
+│   ├── metadata.json       # 完整数据，含 ruststar.overrides
 │   └── overrides/…         # 覆盖内容放这里，不放在包根
 └── …
 ```
@@ -179,7 +179,7 @@ CCM 读不了 `overrides`，所以它只会看到平铺的那部分（能玩，�
 
 | 步骤 | 位置 |
 | --- | --- |
-| 解析规则 | `campaign/metadata.rs`：JSON 的 `miyin.overrides` + txt 的 `overrides=` |
+| 解析规则 | `campaign/metadata.rs`：JSON 的 `ruststar.overrides` + txt 的 `overrides=` |
 | 决定落点 | `campaign/package/paths.rs` 的 `payload_target()`：**先问规则**，命中就不走旧推断 |
 | 合成 | `library/compose.rs`：被规则命中的载荷不再经过 `Placement` |
 | 非载荷文件 | `Payload` 现在只认 `.SC2Map`/`.SC2Mod`，v3 需要一类 `PayloadTarget::Overlay`，来源是规则目录里的**任意**文件 |
@@ -194,7 +194,7 @@ CCM 读不了 `overrides`，所以它只会看到平铺的那部分（能玩，�
 - [ ] `Interfaces/` 这条空白一起补吗？（白名单早就放行，但从没人验证过装完游戏认不认）
 - [ ] 补丁包要不要也支持 `overrides`？（补丁本来就是覆盖层，`§2.6` 已经支持裸路径自动补前缀，
       也许只需要让补丁也能用前缀映射）
-- [ ] `miyin.format = 2` 之后，导出的包默认写几？（写 2 会让只支持 1 的老版本拒绝，
+- [ ] `ruststar.format = 2` 之后，导出的包默认写几？（写 2 会让只支持 1 的老版本拒绝，
       即使这个包根本没用 overrides）
 
 ## 7. 与 issue #17 的关系
@@ -225,4 +225,4 @@ CurseForge 就认识的，所以名字跟着它走，不再另造一个 `mount`�
 3. **覆盖规则优先于默认落点**（`Maps/Campaign/…` 那套），但**不绕过记账**：
    被覆盖的既有文件照样先备份进 `data/backup/`。
 
-导出时 `overrides` 会原样写回 `miyin` 命名空间，导入→导出→再导入不会丢。
+导出时 `overrides` 会原样写回 `ruststar` 命名空间（旧包的 `miyin` 命名空间读回时仍被识别），导入→导出→再导入不会丢。

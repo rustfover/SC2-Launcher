@@ -35,7 +35,7 @@ it("展示 companion_issue，但不阻止内容安装", async () => {
       path: "D:\\demo.zip",
       installable: true,
       needs_password: false,
-      format: "miyin",
+      format: "ruststar",
       name: "演示",
       author: null,
       version: "1",

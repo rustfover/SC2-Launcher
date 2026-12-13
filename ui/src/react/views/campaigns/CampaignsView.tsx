@@ -1,6 +1,6 @@
 import { type MouseEvent as ReactMouseEvent } from "react";
 
-import { MIYIN } from "../../../api/art";
+import { RUSTSTAR } from "../../../api/art";
 import { api } from "../../../api/bridge";
 import { errorText } from "../../../api/errors";
 import { SlotMenu } from "./SlotMenu";
@@ -102,7 +102,7 @@ export function CampaignsView(host: CampaignsHost) {
         {/* 尚未设置游戏目录 */}
         {!host.installation ? (
           <section className="empty card">
-            <img className="empty__art" src={MIYIN.cry} alt="" />
+            <img className="empty__art" src={RUSTSTAR.cry} alt="" />
             <h2 className="empty__title">未检测到星际争霸 II</h2>
             <p className="empty__text">
               启动器会先尝试从注册表读取安装位置。如果未找到，请手动选择游戏根目录
@@ -173,7 +173,7 @@ export function CampaignsView(host: CampaignsHost) {
               </div>
 
               <div className="hero__kanban" aria-hidden="true">
-                <img src={MIYIN.wink} alt="" />
+                <img src={RUSTSTAR.wink} alt="" />
               </div>
             </section>
 

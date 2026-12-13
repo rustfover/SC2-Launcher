@@ -1,4 +1,4 @@
-// 与 Rust 侧 `miyin-core` 的序列化结构一一对应（均为 snake_case）。
+// 与 Rust 侧 `ruststar-core` 的序列化结构一一对应（均为 snake_case）。
 //
 // 类型按域拆在 ./types/ 下；这里只做 `export *` 转发，所有旧的导入路径保持不变。
 

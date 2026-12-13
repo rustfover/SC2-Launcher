@@ -16,7 +16,7 @@ pub struct Staging {
 }
 
 impl Staging {
-    /// 开一个空的暂存目录（在 MIYIN_TEMP 下，随对象一起删掉）。
+    /// 开一个空的暂存目录（在 RUSTSTAR_TEMP 下，随对象一起删掉）。
     pub fn new() -> Result<Self> {
         Ok(Self {
             temp: TempDir::new("pack")?,

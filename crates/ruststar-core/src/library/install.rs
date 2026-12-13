@@ -711,11 +711,10 @@ impl Manifest {
                     }
                     Err(error) => {
                         // 带上目标路径与操作阶段：光有 OS 文案没法排查
-                        return Err(relabel(error, &format!(
-                            "备份原文件 {} → {}",
-                            target.display(),
-                            backup.display(),
-                        )));
+                        return Err(relabel(
+                            error,
+                            &format!("备份原文件 {} → {}", target.display(), backup.display(),),
+                        ));
                     }
                 }
             } else {
@@ -736,16 +735,18 @@ impl Manifest {
                 source: Some(source_key(data, &item.source)),
             });
             self.save(data).map_err(|error| {
-                relabel(error, &format!("保存安装账目 {}", Self::path(data).display()))
+                relabel(
+                    error,
+                    &format!("保存安装账目 {}", Self::path(data).display()),
+                )
             })?;
 
             // 6) 铺进去；失败就把备份还回去、把这条账撤掉
             if let Err(error) = copy_entry(&item.source, &target) {
-                let error = relabel(error, &format!(
-                    "铺盘 {} ← {}",
-                    target.display(),
-                    item.source.display(),
-                ));
+                let error = relabel(
+                    error,
+                    &format!("铺盘 {} ← {}", target.display(), item.source.display(),),
+                );
                 self.files
                     .retain(|entry| !(entry.owner == plan.owner && entry.target == item.target));
                 // 回滚失败**不能覆盖**铺盘的原始错误 —— 那才是根因
@@ -753,10 +754,7 @@ impl Manifest {
                 // ERROR_ALREADY_EXISTS，报出来的 183 会把真凶藏住）。
                 let error = match restore_backup(data, &target, backup.as_deref()) {
                     Ok(()) => error,
-                    Err(again) => relabel(
-                        again,
-                        &format!("回滚失败（原始错误：{error}）"),
-                    ),
+                    Err(again) => relabel(again, &format!("回滚失败（原始错误：{error}）")),
                 };
                 self.save(data)?;
                 return Err(error);

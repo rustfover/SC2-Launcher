@@ -1,7 +1,7 @@
 # 战役包打包指南
 
 > 给包作者的使用说明。权威契约见 [package-format.md](package-format.md)；控制面板细则见 [companion-launcher.md](companion-launcher.md)。
-> 新包统一写 `miyin.format: 3`；自带面板使用 companion v1。
+> 新包统一写 `ruststar.format: 3`（旧包的 `miyin.format` 仍被识别）；自带面板使用 companion v1。
 
 ## 1. 最小战役包
 
@@ -26,7 +26,7 @@
   "version": "1.0.0",
   "campaign": "custom",
   "description": "一部独立战役。导入后启用该版本，再点击「开始游戏」。",
-  "miyin": {
+  "ruststar": {
     "format": 3,
     "id": "your-name.my-campaign",
     "tags": ["剧情"],
@@ -45,7 +45,7 @@
 
 ```json
 {
-  "miyin": {
+  "ruststar": {
     "format": 3,
     "overrides": [
       { "from": "extra/Interfaces", "to": "Interfaces" },
@@ -89,7 +89,7 @@
   "author": "your-name",
   "version": "1.0.0",
   "campaign": "custom",
-  "miyin": {
+  "ruststar": {
     "format": 3,
     "id": "your-name.panel-campaign",
     "main_map": "Maps/CustomCampaigns/我的面板战役/01.SC2Map",
@@ -166,7 +166,7 @@
 
 ## 7. 发布前检查清单
 
-1. `metadata.json` 与 `package.json` 都是合法 UTF-8 JSON，`miyin.format` 为 `3`。
+1. `metadata.json` 与 `package.json` 都是合法 UTF-8 JSON，`ruststar.format` 为 `3`。
 2. companion 指针为 `{ "version": 1, "manifest": "package.json" }`。
 3. `content.root` 存在且只含游戏内容；地图依赖的 `Mods/` 子目录未被拍平。
 4. `launcher.dir` 存在，`launcher.ui/index.html` 与引用资源已构建并打包。

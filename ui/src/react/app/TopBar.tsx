@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { MIYIN } from "../../api/art";
+import { RUSTSTAR } from "../../api/art";
 import { api } from "../../api/bridge";
 import { useAppState } from "../state/AppState";
 import type { ViewId } from "../lib/router";
@@ -104,7 +104,7 @@ export function TopBar({ preview }: { preview: boolean }) {
     <header className="topbar" data-tauri-drag-region onMouseDown={startWindowDrag}>
       <div className="brand" data-tauri-drag-region>
         <span className="brand__avatar">
-          <img src={MIYIN.chibi} alt="肥鱼" />
+          <img src={RUSTSTAR.chibi} alt="肥鱼" />
         </span>
         <div className="brand__text">
           <span className="brand__name">肥鱼启动器</span>

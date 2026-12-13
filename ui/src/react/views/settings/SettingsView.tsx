@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { MIYIN } from "../../../api/art";
+import { RUSTSTAR } from "../../../api/art";
 import { api } from "../../../api/bridge";
 import type {
   InstalledCampaign,
@@ -492,7 +492,7 @@ export function SettingsView(props: SettingsViewProps) {
       />
 
       <section className="card panel about">
-        <img className="about__art" src={MIYIN.portrait} alt="锈星" />
+        <img className="about__art" src={RUSTSTAR.portrait} alt="锈星" />
         <div className="about__body">
           <header className="panel__head">
             <h3 className="panel__title">关于</h3>
@@ -507,7 +507,7 @@ export function SettingsView(props: SettingsViewProps) {
           <p className="hint">
             当前运行模式：{props.isDesktop ? "桌面版" : "浏览器演示模式（数据为示例）"}。
             {" "}构建时间：
-            {typeof __MIYIN_BUILD__ === "string" ? __MIYIN_BUILD__ : "开发模式（未打包）"}。
+            {typeof __RUSTSTAR_BUILD__ === "string" ? __RUSTSTAR_BUILD__ : "开发模式（未打包）"}。
           </p>
         </div>
       </section>

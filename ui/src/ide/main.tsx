@@ -13,12 +13,12 @@ import "./ide.css";
  * 两边只通过 IPC 说话 —— 这条边界是硬规矩，别在 Vue 里 import 这里的任何东西。
  */
 /**
- * 主题跟启动器走：读同一份 localStorage（`miyin.theme`：light / dark）。
+ * 主题跟启动器走：读同一份 localStorage（`ruststar.theme`：light / dark）。
  * 默认夜间，不再跟随系统；`?theme=dark|light` 只强制这一次（截图与排查用）。
  *
  * 两套开关都要打：我们的令牌走 `data-theme`，Ring UI 的控件走它自己的类名。
  */
-const THEME_KEY = "miyin.theme";
+const THEME_KEY = "ruststar.theme";
 const params = new URLSearchParams(location.search);
 const forced = params.get("theme");
 

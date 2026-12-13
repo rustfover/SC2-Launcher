@@ -1,4 +1,4 @@
-// 与 Rust 侧 `miyin-core` 的序列化结构一一对应（均为 snake_case）。
+// 与 Rust 侧 `ruststar-core` 的序列化结构一一对应（均为 snake_case）。
 // 模组：战役里的、独立库里的、导入 / 对比 / 同步。
 
 /** 版本里的一个模组。 */

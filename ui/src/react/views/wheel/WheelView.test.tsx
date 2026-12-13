@@ -29,7 +29,7 @@ function variant(id: string, name: string): Variant {
     author: null,
     version: null,
     description: null,
-    format: "miyin",
+    format: "ruststar",
     imported_at: 0,
     source: null,
     map_count: 0,

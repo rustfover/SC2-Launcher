@@ -29,7 +29,7 @@ fn main() {
     };
     let package = PathBuf::from(package);
 
-    let work = std::env::temp_dir().join("miyin-verify-deploy");
+    let work = std::env::temp_dir().join("ruststar-verify-deploy");
     let _ = std::fs::remove_dir_all(&work);
 
     // 一个干净的「游戏目录」—— 不碰用户真实安装

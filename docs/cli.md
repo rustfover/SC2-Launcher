@@ -109,7 +109,7 @@ JSON 里如实写 `"slug": null`。这不是"失败"，是结论（见 §4）。
 | `installable` | 能不能装 = 没有任何 broken 级问题（与 `issues` 里的 `level` 一致） |
 | `issues[].level` | `ok` / `warning` / `broken`。**只有 broken 才影响可安装性**，warning 是提醒 |
 | `issues[].code` | 稳定标识，见 §6。`message` / `hint` 是给人看的中文 |
-| `format` | `ccm`（metadata.txt）/ `miyin`（metadata.json）/ `plain`（无元数据）/ `unknown` |
+| `format` | `ccm`（metadata.txt）/ `ruststar`（metadata.json，兼容旧 `miyin`）/ `plain`（无元数据）/ `unknown` |
 | `kind` | `campaign` 战役本体 / `patch` 覆盖层补丁 |
 | `campaign_type` | 归属资料片。认得出的小写：`wol` `hots` `hotsevolution` `lotv` `lotvprologue` `nova` `custom`；**认不出**是 `{"other":"包内原文"}` |
 | `suggested_slot` | 导入时该进哪个槽位；`null` = 认不出来，得让人选 |

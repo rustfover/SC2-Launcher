@@ -16,7 +16,7 @@
   `payload_target_path`）。作者在界面上看不见，于是 §14.5 那些坑（`maps/` 顶层要展平、
   子目录怎么解释、镜像根）只能靠猜 —— 猜错的表现是"游戏里找不到地图"。
 - 没有 metadata 的包，只能先导入战役库、看识别结果，再回头补 metadata（或者手写）。
-- 落点覆盖（`miyin.overrides`，格式 v3 已有）在界面上**没有入口**。
+- 落点覆盖（`ruststar.overrides`，格式 v3 已有）在界面上**没有入口**。
 
 ## 2. 目标（用户提的四条）
 
@@ -61,18 +61,18 @@ foo.SC2Map（自制战役）           —                        （留在库�
 ```
 
 - 「判定」一列就是 §14.5/§14.7 的规则本身，**把代码里的规则变成作者看得见的一句话**。
-- **逐条覆盖**：编辑 `miyin.overrides`（`{from, to}`，格式已有），改完实时重算。
+- **逐条覆盖**：编辑 `ruststar.overrides`（`{from, to}`，格式已有），改完实时重算。
 - **冲突提示**：两个条目落到同一路径 / 会覆盖官方文件（会被备份）/ 越界（写盘闸门会拒）。
 - **保存**：写回工作区的 metadata；压缩包工作区 → 另存为新 zip（不就地改写，见 §10）。
 
 ## 6. metadata 生成向导
 
-- **触发**：工作区里既没有 `miyin/metadata.json` 也没有 `metadata.txt`。
+- **触发**：工作区里既没有 `RustStar/metadata.json` 也没有 `metadata.txt`。
 - **识别**：跑现成的证据链（`campaign::identify`）——镜像路径 / 地图内部依赖 / 文件名前缀，
   给出归属 + **置信度**（`CampaignEvidence::is_exact()`）。
 - **预填**：包名（取文件名）/ 版本 / 作者 / 注册 ID / 标签 / `main_map` / `mods`。
 - **校验**：复用 `library::naming`（注册 ID、版本号）。
-- **写入**：`miyin/metadata.json`（格式见 `package-format.md` §1.2）。
+- **写入**：`RustStar/metadata.json`（格式见 `package-format.md` §1.2）。
 - **措辞**：自动识别一律标「推断」，**不许说成确定的**（AGENTS §14.7）。
 
 ## 7. 需要新增的 IPC 命令
@@ -179,7 +179,7 @@ foo.SC2Map（自制战役）           —                        （留在库�
 ## 12. 待定
 
 - 落点表的"逐文件覆盖"粒度：`overrides` 现在是 `from`（前缀）→ `to`（目录）。
-  够不够，还是要"单个文件精确指定"？先按前缀做，不够再扩格式（要提 `miyin.format`）。
+  够不够，还是要"单个文件精确指定"？先按前缀做，不够再扩格式（要提 `ruststar.format`）。
 - 压缩包工作区的临时目录放哪：`<数据根>/temp/ruststar-dev/<hash>` 还是 `data/dev/workspaces/`？
   倾向后者（可复用、可清理），但要加"清缓存"入口。
 - 「另一个子界面」的形态：视图内页签，还是拆成两个 hash 路由（`#dev/place`）？

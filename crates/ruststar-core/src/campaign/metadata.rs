@@ -199,27 +199,29 @@ pub struct StandardMetadata {
     /// 自制战役得告诉启动器「该打开哪一张」。
     #[serde(default)]
     pub main_map: Option<String>,
-    /// **modid**；命名空间写法 `miyin.modid` 优先。
+    /// **modid**；命名空间写法 `ruststar.modid` 优先。
     #[serde(default)]
     pub modid: Option<String>,
-    /// **依赖的模组**；命名空间写法 `miyin.mods` 优先。
+    /// **依赖的模组**；命名空间写法 `ruststar.mods` 优先。
     #[serde(default)]
     pub mods: Vec<String>,
     /// **说明文档（PDF）**，相对包根的路径。
     #[serde(default)]
     pub doc: Option<String>,
-    /// 注册 ID（顶层写法；`miyin.id` 优先）。
+    /// 注册 ID（顶层写法；`ruststar.id` 优先）。
     #[serde(default)]
     pub id: Option<String>,
     /// 锈星专属扩展（命名空间字段，其它工具会直接忽略）。
-    #[serde(default)]
-    pub miyin: Option<MiyinExtensions>,
+    ///
+    /// 写新包用 `ruststar` 键；旧品牌（弥音）的 `miyin` 键读回时同样识别。
+    #[serde(default, rename = "ruststar", alias = "miyin")]
+    pub ruststar: Option<RustStarExtensions>,
 }
 
 impl StandardMetadata {
-    /// 取 modid：命名空间写法 `miyin.modid` 优先，其次顶层。
+    /// 取 modid：命名空间写法 `ruststar.modid` 优先，其次顶层。
     pub fn modid(&self) -> Option<&str> {
-        self.miyin
+        self.ruststar
             .as_ref()
             .and_then(|extensions| extensions.modid.as_deref())
             .or(self.modid.as_deref())
@@ -227,9 +229,9 @@ impl StandardMetadata {
             .filter(|value| !value.is_empty())
     }
 
-    /// 取依赖模组：命名空间写法 `miyin.mods` 优先，其次顶层。
+    /// 取依赖模组：命名空间写法 `ruststar.mods` 优先，其次顶层。
     pub fn mods(&self) -> Vec<String> {
-        self.miyin
+        self.ruststar
             .as_ref()
             .map(|extensions| extensions.mods.clone())
             .filter(|list| !list.is_empty())
@@ -238,7 +240,7 @@ impl StandardMetadata {
 
     /// 取说明文档路径：命名空间写法优先，其次顶层。
     pub fn doc_path(&self) -> Option<String> {
-        self.miyin
+        self.ruststar
             .as_ref()
             .and_then(|extensions| extensions.doc.as_deref())
             .or(self.doc.as_deref())
@@ -246,9 +248,9 @@ impl StandardMetadata {
             .filter(|value| !value.trim().is_empty())
     }
 
-    /// 取主地图路径：命名空间写法 `miyin.main_map` 优先，其次顶层的 `main_map`。
+    /// 取主地图路径：命名空间写法 `ruststar.main_map` 优先，其次顶层的 `main_map`。
     pub fn main_map_path(&self) -> Option<String> {
-        self.miyin
+        self.ruststar
             .as_ref()
             .and_then(|extensions| extensions.main_map.as_deref())
             .or(self.main_map.as_deref())
@@ -256,9 +258,9 @@ impl StandardMetadata {
             .filter(|value| !value.trim().is_empty())
     }
 
-    /// 取封面路径：命名空间写法 `miyin.cover` 优先，其次顶层的 `cover`。
+    /// 取封面路径：命名空间写法 `ruststar.cover` 优先，其次顶层的 `cover`。
     pub fn cover_path(&self) -> Option<&str> {
-        self.miyin
+        self.ruststar
             .as_ref()
             .and_then(|extensions| extensions.cover.as_deref())
             .or(self.cover.as_deref())
@@ -266,7 +268,7 @@ impl StandardMetadata {
 
     /// 注册 ID：命名空间写法优先，其次顶层。
     pub fn id(&self) -> Option<&str> {
-        self.miyin
+        self.ruststar
             .as_ref()
             .and_then(|extensions| extensions.id.as_deref())
             .or(self.id.as_deref())
@@ -274,10 +276,10 @@ impl StandardMetadata {
             .filter(|id| !id.is_empty())
     }
 
-    /// 包类型：`miyin.kind` 优先，其次顶层的 `type`。
+    /// 包类型：`ruststar.kind` 优先，其次顶层的 `type`。
     pub fn package_kind(&self) -> PackageKind {
         if let Some(kind) = self
-            .miyin
+            .ruststar
             .as_ref()
             .and_then(|extensions| extensions.kind.as_deref())
         {
@@ -291,7 +293,7 @@ impl StandardMetadata {
 
     /// 补丁依赖的战役。
     pub fn patch_requires(&self) -> Vec<String> {
-        self.miyin
+        self.ruststar
             .as_ref()
             .and_then(|extensions| extensions.patch.as_ref())
             .map(|patch| patch.requires.clone())
@@ -300,7 +302,7 @@ impl StandardMetadata {
 
     /// 补丁默认优先级。
     pub fn patch_priority(&self) -> Option<i64> {
-        self.miyin
+        self.ruststar
             .as_ref()
             .and_then(|extensions| extensions.patch.as_ref())
             .and_then(|patch| patch.priority)
@@ -308,9 +310,9 @@ impl StandardMetadata {
 
     /// 取控制面板声明；没有就是 None。
     ///
-    /// 顺带把 miyin.launch 带进去：界面只看这一个指针就能决定主按钮的行为。
+    /// 顺带把 ruststar.launch 带进去：界面只看这一个指针就能决定主按钮的行为。
     pub fn companion(&self) -> Option<crate::companion::CompanionExtension> {
-        let extensions = self.miyin.as_ref()?;
+        let extensions = self.ruststar.as_ref()?;
         let mut extension = extensions.companion.clone()?;
         if extension.launch.is_none() {
             extension.launch = extensions.launch.clone();
@@ -320,14 +322,14 @@ impl StandardMetadata {
 
     /// 扩展字段里的标签。
     pub fn tags(&self) -> Vec<String> {
-        self.miyin
+        self.ruststar
             .as_ref()
             .map(|extensions| extensions.tags.clone())
             .unwrap_or_default()
     }
 }
 
-/// 锈星专属扩展字段（`metadata.json` 里的 `miyin` 对象）。
+/// 锈星专属扩展字段（`metadata.json` 里的 `ruststar` 对象；旧品牌的 `miyin` 对象同样识别）。
 ///
 /// 放在独立命名空间里，是为了让「星际枢纽」等工具直接忽略它们，
 /// 同时给我们自己留出**不与枢纽未来字段撞名**的扩展空间。
@@ -347,7 +349,7 @@ pub struct OverrideRule {
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
-pub struct MiyinExtensions {
+pub struct RustStarExtensions {
     /// 扩展格式版本。启动器只接受不高于自己支持版本的包。
     #[serde(default)]
     pub format: Option<u32>,
@@ -763,7 +765,7 @@ mod tests {
     }
 
     #[test]
-    fn standard_metadata_reads_miyin_extensions() {
+    fn standard_metadata_reads_legacy_miyin_extensions() {
         let text = r#"{
             "name": "重生",
             "author": "Creator",
@@ -781,7 +783,29 @@ mod tests {
         // 命名空间写法优先于顶层字段
         assert_eq!(meta.cover_path(), Some("namespace.png"));
         assert_eq!(meta.tags(), vec!["重制".to_string(), "全语音".to_string()]);
-        assert_eq!(meta.miyin.as_ref().and_then(|e| e.format), Some(1));
+        assert_eq!(meta.ruststar.as_ref().and_then(|e| e.format), Some(1));
+    }
+
+    #[test]
+    fn standard_metadata_reads_ruststar_namespace() {
+        let text = r#"{
+            "name": "重生",
+            "author": "Creator",
+            "campaign": "HOTSEVO",
+            "cover": "top.png",
+            "ruststar": {
+                "format": 3,
+                "cover": "namespace.png",
+                "tags": ["重制", "全语音"]
+            }
+        }"#;
+
+        let meta = StandardMetadata::parse(text).expect("应解析成功");
+        assert_eq!(meta.name.as_deref(), Some("重生"));
+        // 命名空间写法优先于顶层字段
+        assert_eq!(meta.cover_path(), Some("namespace.png"));
+        assert_eq!(meta.tags(), vec!["重制".to_string(), "全语音".to_string()]);
+        assert_eq!(meta.ruststar.as_ref().and_then(|e| e.format), Some(3));
     }
 
     #[test]
@@ -789,7 +813,7 @@ mod tests {
         let meta = StandardMetadata::parse(r#"{"name":"A","cover":"cover.png"}"#).expect("解析");
         assert_eq!(meta.cover_path(), Some("cover.png"));
         assert!(meta.tags().is_empty());
-        assert_eq!(meta.miyin.as_ref().and_then(|e| e.format), None);
+        assert_eq!(meta.ruststar.as_ref().and_then(|e| e.format), None);
     }
 
     #[test]

@@ -62,7 +62,7 @@ export interface LibraryApi {
 }
 
 /** 已经跟他确认过"会改动哪些文件"的战役（每个战役只提示一次）。 */
-const ACK_KEY = "miyin.activationAcknowledged";
+const ACK_KEY = "ruststar.activationAcknowledged";
 
 function acknowledgedSlots(): string[] {
   try {

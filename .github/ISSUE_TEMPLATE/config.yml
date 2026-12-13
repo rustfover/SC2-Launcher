@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
   - name: 先看看文档
-    url: https://github.com/SuperQuail/SC2Miyin-Launcher/blob/main/docs/package-format.md
+    url: https://github.com/rustfover/SC2-Launcher/blob/main/docs/package-format.md
     about: 包格式、开发者工作流、发版说明都在 docs/ 里

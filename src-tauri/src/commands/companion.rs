@@ -382,7 +382,7 @@ pub(crate) fn companion_open(
                 return Err(format!(
                     "「{name}」不支持的面板契约版本 {}（当前支持 v{}）",
                     extension.version,
-                    companion::MIYIN_COMPANION_VERSION
+                    companion::RUSTSTAR_COMPANION_VERSION
                 ));
             }
             let manifest = companion::load_manifest(&root, &extension)

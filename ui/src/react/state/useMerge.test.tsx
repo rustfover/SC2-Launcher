@@ -27,7 +27,7 @@ import { useMerge, type MergeApi } from "./useMerge";
 
 const status: MergeStatus = {
   local: "D:\\a\\data",
-  target: "D:\\Game\\miyin_launcher_data",
+  target: "D:\\Game\\ruststar_launcher_data",
   additions: [{ slot: "wol", variant: "w1", variant_name: "重生", bytes: 1 }],
   conflicts: [
     { slot: "custom", variant: "scmr-8", variant_name: "SCMR", local_bytes: 10, target_bytes: 20 },

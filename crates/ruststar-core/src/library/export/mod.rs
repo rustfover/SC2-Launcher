@@ -3,7 +3,7 @@
 //! 两种格式各写一份内容，布局不同：
 //!
 //! - **锈星包**：顶层平铺地图/模组 + `metadata.txt`（CCM 读）+ 根 `metadata.json`
-//!   （我们自己的标准格式，带 `miyin` 扩展）+ `RustStar/`（封面、说明、补丁绑定与原件）。
+//!   （我们自己的标准格式，带 `ruststar` 扩展）+ `RustStar/`（封面、说明、补丁绑定与原件）。
 //!   启动器读回时能还原名称、作者、版本、注册 ID、标签、封面、说明、主地图与覆盖规则。
 //! - **星际枢纽兼容包**：根 `metadata.json` 满足 SCNexus 标准 schema
 //!   （`reference/scnexus/packages/standard/src/metadata/metadata.type.ts`），
@@ -13,15 +13,15 @@
 //! 导出前先用 [`preview`] 算一遍（不写盘），界面拿 `losses` 警告用户。
 
 mod companion;
-mod miyin;
 mod patch;
+mod ruststar;
 mod scnexus;
 
 #[cfg(test)]
 mod tests;
 
-pub use miyin::EXPORT_DIR;
 pub use patch::export_patch;
+pub use ruststar::EXPORT_DIR;
 
 use std::path::{Path, PathBuf};
 
@@ -160,7 +160,7 @@ pub fn export(
     // 先铺进暂存目录，最后交给内置 7-Zip 压一次（见 crate::archive）。
     let staging = Staging::new()?;
     let written = match plan.format {
-        ExportFormat::RustStar => miyin::write(&staging, library, slot_slug, variant, &plan)?,
+        ExportFormat::RustStar => ruststar::write(&staging, library, slot_slug, variant, &plan)?,
         ExportFormat::Scnexus => scnexus::write(&staging, variant, &plan)?,
     };
     staging.pack(&options.destination)?;
@@ -199,7 +199,7 @@ pub(super) struct Plan {
     patches: Vec<String>,
     losses: Vec<ExportLoss>,
     supported: bool,
-    miyin: Option<miyin::RustStarPlan>,
+    ruststar: Option<ruststar::RustStarPlan>,
     scnexus: Option<scnexus::ScnexusPlan>,
 }
 
@@ -303,9 +303,9 @@ fn plan(
 
     let mut losses = Vec::new();
     let mut supported = true;
-    let (miyin_plan, scnexus_plan) = match format {
+    let (ruststar_plan, scnexus_plan) = match format {
         ExportFormat::RustStar => {
-            let (extra, extra_losses) = miyin::plan(library, slot_slug, variant, &files)?;
+            let (extra, extra_losses) = ruststar::plan(library, slot_slug, variant, &files)?;
             losses.extend(extra_losses);
             (Some(extra), None)
         }
@@ -331,7 +331,7 @@ fn plan(
         patches,
         losses,
         supported,
-        miyin: miyin_plan,
+        ruststar: ruststar_plan,
         scnexus: scnexus_plan,
     })
 }

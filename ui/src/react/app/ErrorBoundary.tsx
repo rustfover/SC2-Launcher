@@ -26,7 +26,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
     // 控制台那份是给开发者看的；用户那页刻意不带 componentStack
-    console.error("[miyin] 界面崩溃", error, info.componentStack);
+    console.error("[ruststar] 界面崩溃", error, info.componentStack);
   }
 
   render(): ReactNode {

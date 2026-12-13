@@ -9,7 +9,7 @@ import { useCallback, useEffect, useState } from "react";
  * 读的一侧（react/state/useNavigation.ts）在启动时直接读 localStorage，所以这里不必广播事件；
  * 只有本 hook 的宿主需要重渲染。
  */
-const KEY = "miyin.devMode";
+const KEY = "ruststar.devMode";
 
 /** 现在开着吗。 */
 export function isDevMode(): boolean {

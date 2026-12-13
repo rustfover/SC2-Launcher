@@ -22,7 +22,7 @@ export interface PresetStore {
   presets: Preset[];
 }
 
-const STORAGE_KEY = "miyin.hotkeys.demo.v2";
+const STORAGE_KEY = "ruststar.hotkeys.demo.v2";
 
 /** SC2 的快捷施法底键：LeftMouseButton 始终保留。 */
 export const QUICK_CAST_BASE = "LeftMouseButton";

@@ -8,14 +8,17 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 
 use super::{
-    FORMAT, PATCH_MANIFEST, PatchManifest, PendingFile, changed, invalid, parse_version, paths,
-    resolve_output_directory, validate_manifest,
+    FORMAT, LEGACY_PATCH_MANIFEST, PATCH_MANIFEST, PatchManifest, PendingFile, changed, invalid,
+    parse_version, paths, resolve_output_directory, validate_manifest,
 };
 use crate::archive::{self, Staging};
 use crate::error::Result;
 use crate::update::version::Version;
 
-pub const AGGREGATE_MANIFEST: &str = "miyin-patch-aggregate.json";
+pub const AGGREGATE_MANIFEST: &str = "ruststar-patch-aggregate.json";
+
+/// 旧品牌（弥音）聚合清单名 —— 只当读取兼容源，写出一律用 [`AGGREGATE_MANIFEST`]。
+pub const LEGACY_AGGREGATE_MANIFEST: &str = "miyin-patch-aggregate.json";
 const MAX_MANIFEST_BYTES: u64 = 32 * 1024 * 1024;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -156,16 +159,24 @@ fn read_patch(path: &Path) -> Result<PatchManifest> {
         }
     }
     paths::validate_file_paths(files.keys().copied())?;
+    let manifest_name = if files.contains_key(PATCH_MANIFEST) {
+        PATCH_MANIFEST
+    } else if files.contains_key(LEGACY_PATCH_MANIFEST) {
+        LEGACY_PATCH_MANIFEST
+    } else {
+        return Err(invalid("补丁包缺少根目录清单"));
+    };
     if files
-        .get(PATCH_MANIFEST)
-        .is_none_or(|size| *size > MAX_MANIFEST_BYTES)
+        .get(manifest_name)
+        .is_some_and(|size| *size > MAX_MANIFEST_BYTES)
     {
-        return Err(invalid("补丁包缺少根目录清单或清单过大"));
+        return Err(invalid("补丁包清单过大"));
     }
-    let bytes = archive::read_entry(path, PATCH_MANIFEST, None)?;
+    let bytes = archive::read_entry(path, manifest_name, None)?;
     let manifest: PatchManifest = serde_json::from_slice(&bytes)?;
     validate_manifest(&manifest)?;
     files.remove(PATCH_MANIFEST);
+    files.remove(LEGACY_PATCH_MANIFEST);
     for write in &manifest.writes {
         if files.remove(format!("payload/{}", write.path).as_str()) != Some(write.size) {
             return Err(invalid(format!("补丁载荷缺失或大小不符：{}", write.path)));

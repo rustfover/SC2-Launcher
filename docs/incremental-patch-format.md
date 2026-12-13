@@ -8,7 +8,7 @@
 - ZIP 内部一律使用 `/` 作为分隔符，不使用反斜杠，不接受以 `/` 开头的绝对路径。
 - ZIP 中的文件只能是清单和载荷。可以包含这些文件的父目录条目，不允许额外的空目录。
 
-## 2. 单补丁清单 `miyin-patch.json`
+## 2. 单补丁清单 `ruststar-patch.json`（旧名 `miyin-patch.json` 仍被识别）
 
 清单固定位于 ZIP 根目录，序列化为 UTF-8 JSON：
 
@@ -45,7 +45,7 @@
 每个写入条目的文件内容是 `payload/<path>`，即把写入路径原样接在 `payload/` 之后：
 
 ```
-miyin-patch.json
+ruststar-patch.json
 payload/Mods/星际尖塔.SC2Mod/Base.SC2Data/UnitData.xml
 ```
 
@@ -67,7 +67,7 @@ payload/Mods/星际尖塔.SC2Mod/Base.SC2Data/UnitData.xml
 聚合包把若干单补丁按版本链打包，供安装端一次选择多段升级：
 
 ```
-miyin-patch-aggregate.json
+ruststar-patch-aggregate.json
 patches/0001.zip
 patches/0002.zip
 ```
@@ -128,9 +128,9 @@ patches/0002.zip
 - `version` 只在导出成功后推进，预览不推进。
 - `path_overrides` 记录被手工改址的源文件：键为源相对路径，值为目标包内路径。扫描时先按覆盖表定位，再做差异比较，因此改址不会被误判为「删除旧路径 + 新增新路径」。`path_overrides` 为空时整体省略，旧索引可直接读取。
 
-## 7. `.miyinignore`
+## 7. `.ruststarignore`
 
-源目录根部的 `.miyinignore` 使用 Git 忽略语法，由 `ignore` crate 解释：
+源目录根部的 `.ruststarignore`（旧名 `.miyinignore` 仍被识别）使用 Git 忽略语法，由 `ignore` crate 解释：
 
 - 文件树与指纹扫描共用同一份规则，在路径重映射之前匹配。
 - 父目录被排除时整棵子树剪枝，单独反选其中的文件不会恢复。
@@ -149,7 +149,7 @@ patches/0002.zip
 
 ## 9. 安装与版本记录
 
-- 安装端读取 `miyin-patch.json`，校验路径、重复目标、写入与删除冲突、载荷长度与 SHA-256。
+- 安装端读取 `ruststar-patch.json`，校验路径、重复目标、写入与删除冲突、载荷长度与 SHA-256。
 - 安装记录中的当前版本必须与 `from_version` 一致；不一致时按 `plans` 选择可达路线。
 - 切换目标版本后重新计算该路线的写入、删除与备份体积。
 - 旧格式的整包覆盖补丁继续沿用原有导入路径，不与本约定混用。

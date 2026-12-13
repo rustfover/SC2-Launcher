@@ -18,7 +18,7 @@ function makeApp(): HTMLElement {
 
 afterEach(() => {
   vi.useRealTimers();
-  delete document.documentElement.dataset.miyinMounted;
+  delete document.documentElement.dataset.ruststarMounted;
   document.body.innerHTML = "";
 });
 

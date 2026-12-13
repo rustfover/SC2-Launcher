@@ -128,9 +128,9 @@ it("按项目保存输出目录，并在导出和手动刷新后重新发现补�
   project.patch.indexPath = indexPath;
   const other = newProject("other-project", "其他项目");
   saveProjects({ version: 1, activeId: project.id, projects: [project, other] });
-  const raw = JSON.parse(localStorage.getItem("miyin.dev.projects")!);
+  const raw = JSON.parse(localStorage.getItem("ruststar.dev.projects")!);
   delete raw.projects[0].patch.outputDirectory; // Settings saved before output folders existed.
-  localStorage.setItem("miyin.dev.projects", JSON.stringify(raw));
+  localStorage.setItem("ruststar.dev.projects", JSON.stringify(raw));
   history.replaceState(null, "", "/ide.html#patch-workspace");
 
   const directory = "D:\\Project\\输出";

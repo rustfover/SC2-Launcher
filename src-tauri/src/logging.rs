@@ -28,7 +28,7 @@ pub(crate) const LOG_RETENTION_DAYS: u64 = 7;
 const LOG_FILE_NAME: &str = "ruststar-launcher.log";
 
 /// 提权助手继承日志目录用的环境变量（`std::env::set_var` 由 `run` 在 UNSAFE 块里设置）。
-pub(crate) const LOG_DIR_ENV: &str = "MIYIN_LOG_DIR";
+pub(crate) const LOG_DIR_ENV: &str = "RUSTSTAR_LOG_DIR";
 
 /// 初始化全局订阅器（全局只许成功一次，所以只该在启动早期调用一次）。
 ///

@@ -14,7 +14,7 @@ const profiles: HotkeyProfileInfo[] = [
 let entries: HotkeyEntry[] = [
   { section: "hotkeys", id: "TargetChoose", value: "LeftMouseButton,E" },
   { section: "hotkeys", id: "HeroSelect0", value: "F3,BackMouseButton" },
-  { section: "commands", id: "MiyinHero/BlinkStrike", value: "Q" },
+  { section: "commands", id: "RustStarHero/BlinkStrike", value: "Q" },
   { section: "commands", id: "GaryStetmannOrb/GaryStetmann", value: "Q" },
 ];
 

@@ -11,7 +11,10 @@ use super::{PendingFile, invalid, paths};
 use crate::error::{Error, Result};
 
 /// Name of the root-only authoring configuration file.
-pub const IGNORE_FILE: &str = ".miyinignore";
+pub const IGNORE_FILE: &str = ".ruststarignore";
+
+/// 旧品牌（弥音）配置名 —— 只当读取兼容源，写出一律用 [`IGNORE_FILE`]。
+pub const LEGACY_IGNORE_FILE: &str = ".miyinignore";
 
 // A scan must not see the temporary sibling used to publish the configuration.
 static CONFIG_WRITE: RwLock<()> = RwLock::new(());
@@ -62,9 +65,11 @@ impl WorkspaceIgnore {
         if relative.as_os_str().is_empty() {
             return false;
         }
-        if relative == Path::new(IGNORE_FILE)
-            || (cfg!(windows) && relative.as_os_str().eq_ignore_ascii_case(IGNORE_FILE))
-        {
+        let is_config = |name: &str| {
+            relative == Path::new(name)
+                || (cfg!(windows) && relative.as_os_str().eq_ignore_ascii_case(name))
+        };
+        if is_config(IGNORE_FILE) || is_config(LEGACY_IGNORE_FILE) {
             return true;
         }
         self.0.matched(relative, is_dir).is_ignore()
@@ -72,10 +77,14 @@ impl WorkspaceIgnore {
 }
 
 /// Read the UTF-8 root configuration verbatim. A missing file returns an empty string.
+///
+/// 新品牌配置优先；不存在时回读旧品牌（弥音）`.miyinignore`。
 pub fn read_ignore(source_root: &Path) -> Result<String> {
     let root = paths::canonical_root(source_root)?;
-    if check_config(&root)? {
+    if check_named(&root, IGNORE_FILE)? {
         Ok(fs::read_to_string(root.join(IGNORE_FILE))?)
+    } else if check_named(&root, LEGACY_IGNORE_FILE)? {
+        Ok(fs::read_to_string(root.join(LEGACY_IGNORE_FILE))?)
     } else {
         Ok(String::new())
     }
@@ -90,7 +99,8 @@ pub fn write_ignore(source_root: &Path, contents: &str) -> Result<()> {
     let _guard = CONFIG_WRITE.write().unwrap_or_else(|e| e.into_inner());
     let root = paths::canonical_root(source_root)?;
     let target = root.join(IGNORE_FILE);
-    check_config(&root)?;
+    check_named(&root, IGNORE_FILE)?;
+    check_named(&root, LEGACY_IGNORE_FILE)?;
     let pending = PendingFile::new(&target)?;
     let mut file = File::create_new(&pending.file)?;
     file.write_all(contents.as_bytes())?;
@@ -99,10 +109,11 @@ pub fn write_ignore(source_root: &Path, contents: &str) -> Result<()> {
     pending.publish(&target)
 }
 
-fn check_config(root: &Path) -> Result<bool> {
-    match paths::check_source_path(root, IGNORE_FILE)? {
+/// Validate that `name` is either absent or a plain regular file. Returns whether it exists.
+fn check_named(root: &Path, name: &str) -> Result<bool> {
+    match paths::check_source_path(root, name)? {
         Some(metadata) if metadata.is_file() => Ok(true),
-        Some(_) => Err(invalid(format!("{IGNORE_FILE} 必须是普通文件"))),
+        Some(_) => Err(invalid(format!("{name} 必须是普通文件"))),
         None => Ok(false),
     }
 }

@@ -26,11 +26,11 @@ public class Win {
 "@
 [Win]::SetProcessDPIAware() | Out-Null
 
-$dir = "$env:TEMP\miyin-drag"
+$dir = "$env:TEMP\ruststar-drag"
 Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Path $dir -Force | Out-Null
-Copy-Item 'D:\Code\Rust\HSCL\dist\miyin-launcher\miyin-launcher.exe' "$dir\miyin-launcher.exe"
-$p = Start-Process -FilePath "$dir\miyin-launcher.exe" -WorkingDirectory $dir -PassThru
+Copy-Item 'dist\feiyu-launcher.exe' "$dir\feiyu-launcher.exe"
+$p = Start-Process -FilePath "$dir\feiyu-launcher.exe" -WorkingDirectory $dir -PassThru
 Start-Sleep -Seconds 7
 
 $h = $p.MainWindowHandle

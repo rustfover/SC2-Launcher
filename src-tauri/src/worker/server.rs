@@ -77,7 +77,7 @@ mod tests {
     /// 白名单分派都是真的。不会弹任何对话框。
     #[test]
     fn worker_serves_requests_over_a_real_pipe() {
-        let name = format!("miyin-serve-{}", win::random_hex(6).expect("随机管道名"));
+        let name = format!("ruststar-serve-{}", win::random_hex(6).expect("随机管道名"));
         let nonce = win::random_hex(8).expect("随机 nonce");
 
         let server = win::create_server(&name).expect("建管道");

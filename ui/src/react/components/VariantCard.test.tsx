@@ -24,7 +24,7 @@ const variant: Variant = {
   author: null,
   version: "1",
   description: null,
-  format: "miyin",
+  format: "ruststar",
   imported_at: 0,
   source: null,
   map_count: 1,

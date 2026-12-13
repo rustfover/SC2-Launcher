@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 /** 界面样式：经典（现有） / Ring UI（JetBrains 紧凑）。 */
 export type StyleMode = "classic" | "ring";
 
-export const STYLE_KEY = "miyin.style";
+export const STYLE_KEY = "ruststar.style";
 
 const listeners = new Set<() => void>();
 

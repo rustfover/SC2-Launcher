@@ -6,7 +6,7 @@ import { patchWorkspaceApi as api } from "./api";
 import { Card } from "./widgets";
 import type { WorkspaceAction } from "./useAction";
 
-/** 忽略规则（源目录下的 .miyinignore）：读出来改，写回去再让源目录树重读一遍。 */
+/** 忽略规则（源目录下的 .ruststarignore）：读出来改，写回去再让源目录树重读一遍。 */
 export function IgnoreRules({ root, action, onSaved }: {
   root: string;
   action: WorkspaceAction;
@@ -25,10 +25,10 @@ export function IgnoreRules({ root, action, onSaved }: {
       ) : undefined}
     >
       {rules === null ? (
-        <p className="pw-hint">忽略规则保存在源目录的 .miyinignore 中，用于排除不需要进入基线的文件。</p>
+        <p className="pw-hint">忽略规则保存在源目录的 .ruststarignore 中，用于排除不需要进入基线的文件。</p>
       ) : (
         <>
-          <label className="pw-label" htmlFor="pw-ignore-rules">忽略规则（.miyinignore）</label>
+          <label className="pw-label" htmlFor="pw-ignore-rules">忽略规则（.ruststarignore）</label>
           <textarea id="pw-ignore-rules" className="pw-textarea" rows={8} spellCheck={false}
             value={rules} disabled={busy} onChange={(event) => setRules(event.target.value)} />
           <div className="pw-actions">

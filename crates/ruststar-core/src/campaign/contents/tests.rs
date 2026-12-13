@@ -128,7 +128,7 @@ fn encrypted_archive_reports_password_errors() {
         .current_dir(dir.path())
         .arg("a")
         .arg("-t7z")
-        .arg("-pmiyin")
+        .arg("-pruststar")
         .arg(&archive)
         .arg("a.txt")
         .output()
@@ -144,6 +144,7 @@ fn encrypted_archive_reports_password_errors() {
         Err(Error::WrongPassword)
     ));
 
-    let mut opened = Contents::open_with_password(&archive, Some("miyin")).expect("密码对了就能开");
+    let mut opened =
+        Contents::open_with_password(&archive, Some("ruststar")).expect("密码对了就能开");
     assert_eq!(opened.read(0).as_deref(), Some(b"secret".as_slice()));
 }

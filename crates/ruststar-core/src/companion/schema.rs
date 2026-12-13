@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-/// `metadata.json` 中的 `miyin.companion` 指针。
+/// `metadata.json` 中的 `ruststar.companion` 指针（旧品牌 `miyin.companion` 同样认）。
 #[derive(Debug, Clone, Default, Deserialize, Serialize, PartialEq, Eq)]
 pub struct CompanionExtension {
     /// 面板契约版本，目前只支持 1。
@@ -41,7 +41,7 @@ impl CompanionExtension {
 
     /// 契约版本是否受支持。
     pub fn supported_version(&self) -> bool {
-        self.version == crate::companion::MIYIN_COMPANION_VERSION
+        self.version == crate::companion::RUSTSTAR_COMPANION_VERSION
     }
 }
 

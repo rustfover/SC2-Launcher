@@ -6,7 +6,7 @@
 //! # 没有回退
 //!
 //! 只认启动器释放出来的那一份：进程内注册（[`register_program`]）优先，其次环境变量
-//! MIYIN_7Z。找不到就说明程序自己的准备流程失败了 —— 回退到 PATH 里的 7z 只会把
+//! RUSTSTAR_7Z。找不到就说明程序自己的准备流程失败了 —— 回退到 PATH 里的 7z 只会把
 //! 「程序坏了」伪装成「用户没装 7-Zip」，所以这里直接报错（见 AGENTS 14.8）。
 //!
 //! # 编码
@@ -38,7 +38,7 @@ static PROGRAM: OnceLock<Mutex<Option<PathBuf>>> = OnceLock::new();
 
 /// 告诉 core 内置的 7z.exe 在哪：启动器每释放完一次 7-Zip 就调一次。
 ///
-/// 比 MIYIN_7Z 优先，而且**运行时可以改** —— 「诊断并修复」把 7-Zip 重解到另一个目录时，
+/// 比 RUSTSTAR_7Z 优先，而且**运行时可以改** —— 「诊断并修复」把 7-Zip 重解到另一个目录时，
 /// 运行中改环境变量在 Rust 里是 unsafe（别的线程可能正在读），改这个不是。
 pub fn register_program(path: impl Into<PathBuf>) {
     let slot = PROGRAM.get_or_init(|| Mutex::new(None));
@@ -47,7 +47,7 @@ pub fn register_program(path: impl Into<PathBuf>) {
 
 /// 内置 7z.exe 的路径。
 ///
-/// 来源只有 [`register_program`] 与 MIYIN_7Z 两个，前者优先 —— 都是启动器在释放完
+/// 来源只有 [`register_program`] 与 RUSTSTAR_7Z 两个，前者优先 —— 都是启动器在释放完
 /// 内嵌 7-Zip 之后给的。找不到就是程序自己的准备流程失败了，直接报错（见 module 注释）。
 ///
 /// 调试构建里额外认仓库里的那份资产：cargo test / cargo run 不会走启动器的准备流程，
@@ -59,16 +59,16 @@ pub fn program() -> Result<PathBuf> {
             .clone()
     });
     let path = registered
-        .or_else(|| std::env::var_os("MIYIN_7Z").map(PathBuf::from))
+        .or_else(|| std::env::var_os("RUSTSTAR_7Z").map(PathBuf::from))
         .or_else(debug_asset)
         .ok_or_else(|| Error::SevenZip("未取得内置 7-Zip 的路径（启动器未能释放）".to_string()))?;
     checked(path)
 }
 
-/// MIYIN_7Z 指过来的路径必须真的在：不在就把这个路径报出来，界面上才知道去哪儿看。
+/// RUSTSTAR_7Z 指过来的路径必须真的在：不在就把这个路径报出来，界面上才知道去哪儿看。
 ///
 /// 裸程序名（调试构建从 PATH 找到的）交给系统解析，不能用 is_file 验；
-/// MIYIN_7Z 永远是绝对路径，所以这一条只在测试与 cargo run 时用得上。
+/// RUSTSTAR_7Z 永远是绝对路径，所以这一条只在测试与 cargo run 时用得上。
 fn checked(path: PathBuf) -> Result<PathBuf> {
     let bare = path.components().count() == 1 && !path.is_absolute();
     if !bare && !path.is_file() {
@@ -385,14 +385,14 @@ pub fn create_zip(staging: &Path, target: &Path) -> Result<()> {
 pub struct TempDir(PathBuf);
 
 impl TempDir {
-    /// 在 MIYIN_TEMP（启动器设为数据根下的 temp）里开一个唯一目录；
+    /// 在 RUSTSTAR_TEMP（启动器设为数据根下的 temp）里开一个唯一目录；
     /// 没有这个变量（CLI / 测试）才退回系统临时目录。
     pub fn new(tag: &str) -> Result<Self> {
-        let base_dir = std::env::var_os("MIYIN_TEMP")
+        let base_dir = std::env::var_os("RUSTSTAR_TEMP")
             .map(PathBuf::from)
             .unwrap_or_else(std::env::temp_dir);
         let base = base_dir.join(format!(
-            "miyin-{tag}-{}-{}",
+            "ruststar-{tag}-{}-{}",
             std::process::id(),
             crate::library::unique_suffix()
         ));
@@ -435,11 +435,11 @@ pub(crate) fn bundled_for_tests() -> Option<PathBuf> {
         .filter(|path| path.is_file())
 }
 
-/// 测试用：把 MIYIN_7Z 指向给定路径（调用方自己保证串行）。
+/// 测试用：把 RUSTSTAR_7Z 指向给定路径（调用方自己保证串行）。
 #[cfg(all(test, windows))]
 pub(crate) fn use_for_tests(path: &Path) {
     // SAFETY: 调用方都持有 LOCK，测试里没有并发读这个变量。
-    unsafe { std::env::set_var("MIYIN_7Z", path) };
+    unsafe { std::env::set_var("RUSTSTAR_7Z", path) };
 }
 
 /// -p 加上密码；没有密码时传空的，别让 7-Zip 等键盘输入。

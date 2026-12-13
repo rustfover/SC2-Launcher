@@ -33,16 +33,16 @@
 如无法接受该风险，建议替换为自制插画或纯色/渐变占位图
 （只需替换 `ui/public/campaigns/*` 并重跑 `scripts/prepare-assets.py`）。
 
-## 2. 弥音立绘（`miyin/`）
+## 2. 鲸鱼娘立绘（`ruststar/`）
 
 | 文件 | 用途 |
 | --- | --- |
-| `miyin/wink.png` | 封面看板娘（首页看板） |
-| `miyin/chibi.png` | 品牌头像、安装对话框 |
-| `miyin/portrait.png` | 「关于」立绘，同时用于生成应用图标 |
-| `miyin/cry.png` | 空状态插画 |
+| `ruststar/wink.png` | 封面看板娘（首页看板） |
+| `ruststar/chibi.png` | 品牌头像、安装对话框 |
+| `ruststar/portrait.png` | 「关于」立绘，同时用于生成应用图标 |
+| `ruststar/cry.png` | 空状态插画 |
 
-由项目作者提供，用于「弥音启动器」自身的形象。项目正式选择许可证时，
+由项目作者提供，是「肥鱼启动器」（显示名）的品牌形象。项目正式选择许可证时，
 应同时明确这组立绘的授权方式（建议在仓库根目录的 `LICENSE` 之外单独声明）。
 
 ## 3. 素材的再生成

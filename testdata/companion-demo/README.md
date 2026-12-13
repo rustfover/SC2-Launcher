@@ -1,4 +1,4 @@
-# 弥音控制面板演示包
+# 肥鱼控制面板演示包
 
 验证 companion v1 的最小包：一张占位地图（保证包有内容）+ 一个 Python 本地面板。
 面板本身不读写游戏目录，停用后游戏里什么都不留。
@@ -7,7 +7,7 @@
 
 1. 启动器 → **自制战役** → 「从文件夹导入」，选这个目录（`testdata/companion-demo`）。
 2. 启用导入的版本。启用会往游戏目录写一个占位地图：
-   `Maps/CustomCampaigns/MiyinPanelDemo/demo.SC2Map`（停用即按清单还原）。
+   `Maps/CustomCampaigns/RuststarPanelDemo/demo.SC2Map`（停用即按清单还原）。
 3. 卡片上点 **进入自定义启动器**：应当弹出带菜单的「战役控制面板」窗口。
 4. 验证清单：
    - 窗口顶栏有 **← 返回启动器** 与 **结束控制面板**；
@@ -17,7 +17,7 @@
 
 ## companion v1
 
-`metadata.json` 声明 `miyin.format: 3` 与 `miyin.companion: {version: 1, manifest: "package.json"}`。
+`metadata.json` 声明 `ruststar.format: 3` 与 `ruststar.companion: {version: 1, manifest: "package.json"}`。
 `package.json` 使用嵌套结构：`content.root` 是包根，`launcher.dir` 与 `launcher.ui` 声明面板目录，
 实际启动工作目录由 `panel.cwd` 决定；本示例的 `launcher` 字段只供静态预检与诊断。
 

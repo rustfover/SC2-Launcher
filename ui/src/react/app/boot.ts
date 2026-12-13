@@ -24,5 +24,5 @@ export function waitForBoot(): Promise<void> {
  */
 export function reportMountWarnings(notify: Notify, warnings: string[]): void {
   warnings.slice(0, 3).forEach((warning) => notify("warning", warning));
-  warnings.slice(3).forEach((warning) => console.warn("[miyin] 模组挂载警告：" + warning));
+  warnings.slice(3).forEach((warning) => console.warn("[ruststar] 模组挂载警告：" + warning));
 }

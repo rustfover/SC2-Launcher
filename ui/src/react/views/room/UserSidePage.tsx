@@ -27,7 +27,7 @@ function fakeVariant(over: Partial<Variant> = {}): Variant {
     author: "示例作者",
     version: "1.4",
     description: null,
-    format: "miyin" as Variant["format"],
+    format: "ruststar" as Variant["format"],
     imported_at: 0,
     source: null,
     map_count: 14,

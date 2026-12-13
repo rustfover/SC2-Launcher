@@ -23,7 +23,7 @@ const SAMPLE = JSON.stringify(
     id: "scmr",
     tags: ["重制", "中文"],
     kind: "campaign",
-    miyin: {
+    ruststar: {
       format: 3,
       main_map: "Maps/Campaign/swarm/scmr01.SC2Map",
       mods: ["SCMRmod"],

@@ -1,7 +1,7 @@
 import { eligibleAnnouncements, type StartupAnnouncement } from "./announcements";
 
-const seenKey = "miyin.startup-announcements.seen.v1";
-const startupKey = "miyin.startup-announcements.shown.v1";
+const seenKey = "ruststar.startup-announcements.seen.v1";
+const startupKey = "ruststar.startup-announcements.shown.v1";
 
 function read(storage: Storage, key: string): Set<string> {
   try {

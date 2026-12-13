@@ -9,7 +9,7 @@
 用 Rust 编写的《星际争霸 II》**战役 / Mod / 补丁管理器与启动器**，产品形态借鉴 HMCL 的「启动器即管理中心」。
 
 - 前身 `SC2Miyin-Launcher`（原上游组织仓库，作者已停止维护）；本仓库为 fork 接续维护版（`rustfover/SC2-Launcher`）。
-- 当前版本 **1.0.1**（单一事实来源：根 `Cargo.toml`）；约 437 个 Rust 测试 + 前端 vitest。
+- 当前版本 **1.0.0**（单一事实来源：根 `Cargo.toml`）；约 437 个 Rust 测试 + 前端 vitest。
 - 现役维护者即仓库所有者本人（直推 `main` 已经所有者批准，外部贡献者仍走 PR）。
 
 ## 2. 技术栈
@@ -39,7 +39,7 @@ docs/                # 分册文档（索引：docs/00-目录.md）；pitfalls.m
 - ✅ `tracing` 结构化日志落盘数据根 `logs/`，按天滚动、7 天清理；**core 层不依赖任何日志 crate**
 - ✅ 更新下载校验：`DownloadVerification` 枚举 + `stage_checked()`（冻结 API），sha256 + 官方域白名单
 - ✅ `AGENTS.md` 1077 行压缩为 56 行路由层，细则迁入 `docs/agents/` 13 分册（各 ≤158 行）
-- ✅ 新增 `docs/00-目录.md` 索引、`docs/pitfalls.md` 坑台账（19 条五段式）、`deny.toml` + CI 门禁
+- ✅ 新增 `docs/00-目录.md` 索引、`docs/pitfalls.md` 坑台账（21 条五段式）、`deny.toml` + CI 门禁
 - ✅ `release.yml` 加冒烟步骤（解包→启动→10s 存活检查→杀进程）
 - ✅ CI 全绿（commit `31e9701`，5/5 检查通过）；真机冒烟通过（SC2 在 `E:\StarCraft II`，数据根 `E:\ruststar_data`）
 - ⏳ 前端图片显示人工确认（进行中）
@@ -67,7 +67,7 @@ docs/                # 分册文档（索引：docs/00-目录.md）；pitfalls.m
 | T3 | ✅ | **换皮·深度档**：crate 改名（ruststar-core/ruststar-cli）、数据目录改名（`ruststar_data`，**带启动时旧目录自动迁移 + 失败回滚**）、导出子目录 `RustStar/`、标识符 `io.github.rustfover.ruststar` |
 | T4 | ⏳ | docs 根目录散文件（analysis-\*、review/、design/ 等 ~18 个）超开发规范 §17.1「散文件 ≤5」上限，发版前合并归档 |
 | T5 | ✅ | 前端图片人工确认 —— 鲸鱼娘 4 张已替换（2026-12-13），源图归档 `docs/design/brand/`，候选集在 `D:\Desktop\肥鱼\`（22 张，未入库） |
-| T6 | ⏳ | 内部 env 命名债务清理：`MIYIN_TEMP`、`miyin-tray` 等兼容语义保留的内部标识符，低优先级，择机统一改名 |
+| T6 | ✅ | 内部 env 命名债务清理：`MIYIN_TEMP`、`miyin-tray` 等兼容语义保留的内部标识符，低优先级，择机统一改名 —— **内部标识符已统一 ruststar，格式层写新读旧（2026-12-13 完成）** |
 
 ## 7. 重要设计决策表
 

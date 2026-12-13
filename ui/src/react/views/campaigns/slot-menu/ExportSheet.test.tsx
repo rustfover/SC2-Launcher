@@ -102,7 +102,7 @@ describe("导出向导", () => {
 
     expect(document.querySelector(".export-losses")).toBeNull();
     expect(document.querySelector(".export-format--on")?.textContent).toContain("锈星包格式");
-    expect(vi.mocked(api.previewExportVariant)).toHaveBeenCalledWith("wol", "v1", true, "miyin");
+    expect(vi.mocked(api.previewExportVariant)).toHaveBeenCalledWith("wol", "v1", true, "ruststar");
     expect(document.querySelector(".sheet__title")?.textContent).toContain("锈星包");
   });
 

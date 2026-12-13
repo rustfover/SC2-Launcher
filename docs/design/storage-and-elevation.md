@@ -13,7 +13,7 @@
   这样 UI 永远能以普通权限启动，C 盘用户也不会因为“看界面”被要求提权。
 - `config.json` / `network.json`：`%APPDATA%\io.github.rustfover.ruststar\`（`app_config_dir()`），**不迁移**。
 - 临时文件：数据根 `ruststar_data/temp/`，**唯一临时目录**；启动时清空。
-  启动流程把它设进 `MIYIN_TEMP`，战役包解压等 core 操作都走它；CLI / 测试没有该变量时才用 `%TEMP%`。
+  启动流程把它设进 `RUSTSTAR_TEMP`，战役包解压等 core 操作都走它；CLI / 测试没有该变量时才用 `%TEMP%`。
 - 下载物：更新包、工具安装包、WebView2 安装器都在 `temp/` 下对应子目录；工具与日志放
   `tools/`、`logs/`。启动器配置仍只放 `%APPDATA%`。
 - 战役库 / 数据根：**保持** `<游戏安装目录的父目录>/ruststar_data/`（既有设计，见 AGENTS §14.1）。
@@ -30,7 +30,7 @@
 4. 解析星际争霸安装：`%APPDATA%` 旧 config → 注册表 → rfd 选目录。
 5. 数据根 = `ruststar_core::library::data_root(&installation.root)`；库数据迁移沿用 `resolve_data_root`。
    建立 `DataPaths`（root/temp/updates/tool_downloads/webview2_download/tools/logs）并清空 `temp/`；
-   config/network 仍从 `app_config_dir()` 取，WebView2 profile 不迁；设置 `MIYIN_TEMP`。
+   config/network 仍从 `app_config_dir()` 取，WebView2 profile 不迁；设置 `RUSTSTAR_TEMP`。
 6. 数据根不可写**不拦启动、不提权**：bootstrap 照常跑，写操作失败时按 §4 现场提权。
 7. 窗口按 `tauri.conf.json` 的普通配置创建（**不要** `create:false`、不要手动 `.data_directory`）。
 8. setup 里起 bootstrap 线程（`installation`、`data_root`、`config_path` 从 `app_config_dir()` 取），

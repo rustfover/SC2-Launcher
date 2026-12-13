@@ -34,7 +34,7 @@ pub(super) fn inspect(
         let message = format!(
             "控制面板契约 v{} 不受支持，当前只支持 v{}",
             extension.version,
-            companion::MIYIN_COMPANION_VERSION
+            companion::RUSTSTAR_COMPANION_VERSION
         );
         let issue = HealthIssue::warning("COMPANION_VERSION_UNSUPPORTED", message).with_hint(
             "战役内容仍可安装；请让包作者改用受支持的 companion v1 清单后再使用控制面板",

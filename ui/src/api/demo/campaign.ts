@@ -206,7 +206,7 @@ function demoMods(): ModEntry[] {
 
 /** 演示模式：假装程序旁边那份 data 与游戏目录同级那份有重合，好让合并对话框能演一遍。 */
 const demoMergeLocal = "D:\\Code\\Rust\\HSCL\\target\\debug\\data";
-const demoMergeTarget = "D:\\Game\\BLZ\\miyin_launcher_data";
+const demoMergeTarget = "D:\\Game\\BLZ\\ruststar_launcher_data";
 /** 演示里已经选过的：选完就当它并完了，下次查状态不再出现。 */
 const demoMerged: Record<string, MergeChoice> = {};
 
@@ -354,7 +354,7 @@ function demoExportPreview(
   const found = demoslots.find((item) => item.slug === slot)?.variants.find((item) => item.id === variantId);
   const maps = found?.map_count ?? 8;
   const mods = found?.mod_count ?? 1;
-  if (format === "miyin") {
+  if (format === "ruststar") {
     return { maps, mods, files: maps + mods + 3, losses: [], supported: true };
   }
   return {
@@ -508,7 +508,7 @@ export const campaignDemo = {
   // 演示「密码」那条路：选到的就是一个加密包
   pickPackage: () => delay("D:\\Downloads\\demo-campaign-locked.zip"),
   pickPackageFolder: () => delay("D:\\Downloads\\MyCampaign"),
-  dataRootPath: async () => "D:\\Game\\BLZ\\miyin_launcher_data",
+  dataRootPath: async () => "D:\\Game\\BLZ\\ruststar_launcher_data",
   pickDataRoot: async () => null,
   setDataRoot: () => delay(undefined),
   pickGameDirectory: () => delay("D:\\Game\\BLZ\\StarCraft II"),
@@ -667,7 +667,7 @@ export const campaignDemo = {
   exportVariant: (slot, variantId, destination, mergePatches, format) =>
     delay(
       (() => {
-        const preview = demoExportPreview(slot, variantId, mergePatches, format ?? "miyin");
+        const preview = demoExportPreview(slot, variantId, mergePatches, format ?? "ruststar");
         return {
           path: destination,
           files: preview.files,
@@ -675,7 +675,7 @@ export const campaignDemo = {
           mods: preview.mods,
           expanded: [],
           patches: mergePatches ? ["幼儿园补丁 V3"] : [],
-          format: format ?? "miyin",
+          format: format ?? "ruststar",
           losses: preview.losses,
         };
       })(),
