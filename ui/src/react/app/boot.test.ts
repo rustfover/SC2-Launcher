@@ -21,8 +21,8 @@ describe("启动挂载警告", () => {
       ["warning", "c"],
     ]);
     expect(warn.mock.calls).toEqual([
-      ["[miyin] 模组挂载警告：d"],
-      ["[miyin] 模组挂载警告：e"],
+      ["[ruststar] 模组挂载警告：d"],
+      ["[ruststar] 模组挂载警告：e"],
     ]);
   });
 

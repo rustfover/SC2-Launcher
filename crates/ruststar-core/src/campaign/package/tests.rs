@@ -477,7 +477,7 @@ fn encrypted_zip_asks_for_password_then_inspects() {
     let archive = build_encrypted_zip(
         dir.path(),
         "locked.zip",
-        "miyin",
+        "ruststar",
         &[
             (
                 "pack/metadata.txt",
@@ -510,7 +510,7 @@ fn encrypted_zip_asks_for_password_then_inspects() {
         wrong.issues
     );
 
-    let ok = inspect_with_password(&archive, Some("miyin")).expect("预检");
+    let ok = inspect_with_password(&archive, Some("ruststar")).expect("预检");
     assert!(ok.installable, "问题：{:?}", ok.issues);
     assert!(!ok.needs_password);
     assert_eq!(ok.name.as_deref(), Some("Locked"));
@@ -606,7 +606,7 @@ fn companion_manifest(content_root: &str, runtime_required: bool) -> String {
 fn companion_package(dir: &Path, content_root: &str, runtime_required: bool) -> PathBuf {
     let manifest = companion_manifest(content_root, runtime_required);
     build_zip(dir, "companion.zip", &[
-        ("metadata.json", r#"{"name":"Panel Campaign","campaign":"custom","miyin":{"format":3,"companion":{"version":1,"manifest":"package.json"}}}"#.as_bytes()),
+        ("metadata.json", r#"{"name":"Panel Campaign","campaign":"custom","ruststar":{"format":3,"companion":{"version":1,"manifest":"package.json"}}}"#.as_bytes()),
         ("package.json", manifest.as_bytes()),
         ("launcher/ui/index.html", b"panel"),
         ("launcher/server.py", b"server"),
@@ -658,7 +658,7 @@ fn companion_panel_failure_does_not_block_content_installation() {
     let dir = tempfile::tempdir().expect("tempdir");
     let manifest = companion_manifest("content", true);
     let files = [
-        ("metadata.json", r#"{"name":"Panel Campaign","campaign":"custom","miyin":{"format":3,"companion":{"version":1}}}"#.as_bytes()),
+        ("metadata.json", r#"{"name":"Panel Campaign","campaign":"custom","ruststar":{"format":3,"companion":{"version":1}}}"#.as_bytes()),
         ("package.json", manifest.as_bytes()),
         ("content/Maps/CustomCampaigns/Panel/a.SC2Map", b"map" as &[u8]),
     ];
@@ -680,7 +680,7 @@ fn companion_panel_failure_does_not_block_content_installation() {
 fn future_companion_version_falls_back_to_normal_package_layout() {
     let dir = tempfile::tempdir().expect("tempdir");
     let archive = build_zip(dir.path(), "future.zip", &[
-        ("metadata.json", r#"{"name":"Future","campaign":"custom","miyin":{"format":3,"companion":{"version":2}}}"#.as_bytes()),
+        ("metadata.json", r#"{"name":"Future","campaign":"custom","ruststar":{"format":3,"companion":{"version":2}}}"#.as_bytes()),
         ("Maps/CustomCampaigns/Future/a.SC2Map", b"map" as &[u8]),
     ]);
     let inspection = inspect(&archive).expect("预检");
@@ -705,7 +705,7 @@ fn companion_invalid_content_root_blocks_installation() {
         &[
             (
                 "metadata.json",
-                r#"{"name":"Bad","campaign":"custom","miyin":{"companion":{"version":1}}}"#
+                r#"{"name":"Bad","campaign":"custom","ruststar":{"companion":{"version":1}}}"#
                     .as_bytes(),
             ),
             (

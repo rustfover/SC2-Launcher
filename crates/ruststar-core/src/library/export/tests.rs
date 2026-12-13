@@ -1,6 +1,6 @@
 //! 导出模块的单元测试（端到端用例在 `library/tests/export.rs`）。
 
-use super::miyin::{ccm_metadata, sub_to_campaign};
+use super::ruststar::{ccm_metadata, sub_to_campaign};
 use super::scnexus::safe_target;
 use super::unique_name;
 use crate::library::Variant;

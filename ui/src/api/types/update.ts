@@ -1,4 +1,4 @@
-// 与 Rust 侧 `miyin-core` 的序列化结构一一对应（均为 snake_case）。
+// 与 Rust 侧 `ruststar-core` 的序列化结构一一对应（均为 snake_case）。
 // 自动更新与网络设置。
 
 /** 代理模式。 */

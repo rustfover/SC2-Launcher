@@ -4,7 +4,7 @@
     python scripts/prepare-assets.py
 
 - 战役美术来自 assets-staging/campaigns/ 与 _candidates/（Blizzard 版权，仅作标识性使用）
-- 弥音立绘来自 assets-staging/miyin/
+- 鲸鱼娘立绘源图来自 assets-staging/（见 docs/design/brand/）
 原始素材不入库；ui/public/ 下的产出才是应用实际引用的文件。
 """
 
@@ -34,12 +34,12 @@ BACKDROP = ("_candidates/c11_MarineHydraliskZealot_SC2_Art1.webp", 1920)
 # 顶部 Logo：保留透明通道
 LOGO = ("campaigns/sc2-logo.png", 512)
 
-# 弥音立绘：输出名 -> (源文件, 最大宽度)
-MIYIN = {
-    "wink": ("miyin/wink.png", 680),
-    "chibi": ("miyin/chibi.png", 440),
-    "portrait": ("miyin/portrait.png", 560),
-    "cry": ("miyin/cry.jpg", 400),
+# 鲸鱼娘立绘：输出名 -> (源文件, 最大宽度)
+RUSTSTAR = {
+    "wink": ("ruststar/wink.png", 680),
+    "chibi": ("ruststar/chibi.png", 440),
+    "portrait": ("ruststar/portrait.png", 560),
+    "cry": ("ruststar/cry.jpg", 400),
 }
 
 
@@ -89,8 +89,8 @@ def main() -> int:
     source, max_width = LOGO
     outputs.append(("campaigns/sc2-logo.png", *save(load(source), "campaigns/sc2-logo.png", max_width)))
 
-    for name, (source, max_width) in MIYIN.items():
-        outputs.append((f"miyin/{name}.png", *save(load(source), f"miyin/{name}.png", max_width)))
+    for name, (source, max_width) in RUSTSTAR.items():
+        outputs.append((f"ruststar/{name}.png", *save(load(source), f"ruststar/{name}.png", max_width)))
 
     print(f"{'file':<34}{'size':<14}{'bytes':>10}")
     for name, width, height, size in outputs:

@@ -7,7 +7,7 @@
  */
 
 /** React 挂上之后往 <html> 打这个标记，见 App.tsx。 */
-const MOUNTED = "miyinMounted";
+const MOUNTED = "ruststarMounted";
 
 /** 启动超时：这段时间还没挂上就认为前端没起来。 */
 const STARTUP_TIMEOUT_MS = 20_000;
@@ -41,7 +41,7 @@ function describe(reason: unknown): string {
  * 只在 React 没挂上之前调；挂上之后界面是活的，抢过来反而更糟（见 installStartupGuards）。
  */
 export function showStartupFailure(reason: unknown): void {
-  console.error("[miyin] 启动失败", reason);
+  console.error("[ruststar] 启动失败", reason);
   if (reported) return;
   reported = true;
 

@@ -1,8 +1,8 @@
-// 与 Rust 侧 `miyin-core` 的序列化结构一一对应（均为 snake_case）。
+// 与 Rust 侧 `ruststar-core` 的序列化结构一一对应（均为 snake_case）。
 // 战役库：版本 / 槽位、导入与预检、补丁、合成、导出、启动与合并。
 
 /** 战役包格式。 */
-export type CampaignFormat = "ccm" | "miyin" | "plain" | "unknown";
+export type CampaignFormat = "ccm" | "ruststar" | "plain" | "unknown";
 
 /**
  * 归属资料片。
@@ -215,7 +215,7 @@ export interface Conflict {
 }
 
 /** 导入预览。 */
-/** 预演里的一条：一个会被动到的目标。对应 `miyin_core::library::PreviewEntry`。 */
+/** 预演里的一条：一个会被动到的目标。对应 `ruststar_core::library::PreviewEntry`。 */
 export interface PreviewEntry {
   target: string;
   existing_bytes: number;
@@ -306,7 +306,7 @@ export interface Composition {
 }
 
 /** 导出格式：我们的完整格式 / 星际枢纽能直接导入的标准格式。 */
-export type ExportFormat = "miyin" | "scnexus";
+export type ExportFormat = "ruststar" | "scnexus";
 
 /** 导出时会丢失的一项内容（不静默丢，逐条给用户看）。 */
 export interface ExportLoss {

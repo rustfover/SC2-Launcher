@@ -21,7 +21,7 @@ fn main() {
     };
     let package = PathBuf::from(package);
 
-    let work = std::env::temp_dir().join("miyin-time-import");
+    let work = std::env::temp_dir().join("ruststar-time-import");
     let _ = std::fs::remove_dir_all(&work);
 
     let game = work.join("game");

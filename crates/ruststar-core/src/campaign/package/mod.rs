@@ -47,7 +47,7 @@ pub use paths::{known_campaign_prefix, safe_entry_path};
 pub(crate) use payloads::payload_root;
 pub use payloads::{count_payloads, is_our_metadata_dir};
 pub use types::{
-    MAX_ENTRIES, MIYIN_FORMAT_VERSION, PackageInspection, Payload, PayloadTarget, UNKNOWN_AUTHOR,
+    MAX_ENTRIES, PackageInspection, Payload, PayloadTarget, RUSTSTAR_FORMAT_VERSION, UNKNOWN_AUTHOR,
 };
 
 use std::path::{Path, PathBuf};

@@ -16,7 +16,7 @@ pub use crate::companion::schema::{
 };
 
 /// 当前支持的面板契约版本。
-pub const MIYIN_COMPANION_VERSION: u32 = 1;
+pub const RUSTSTAR_COMPANION_VERSION: u32 = 1;
 
 /// 就绪超时缺省值：45 秒。
 pub const DEFAULT_READY_TIMEOUT_MS: u64 = 45_000;
@@ -39,7 +39,7 @@ pub fn normalize_content_root(value: &str) -> Result<String> {
     relative_path(value, "content.root", true)
 }
 
-/// 从版本目录的 `metadata.json` 读取 `miyin.companion` 指针。
+/// 从版本目录的 `metadata.json` 读取 `ruststar.companion` 指针（旧品牌 `miyin.companion` 同样认）。
 pub fn read_extension(root: &Path) -> Result<Option<CompanionExtension>> {
     let path = safety::ensure_within(root, &root.join("metadata.json"))?;
     if !path.is_file() {
@@ -58,7 +58,7 @@ pub fn read_extension(root: &Path) -> Result<Option<CompanionExtension>> {
 pub fn load_manifest(root: &Path, extension: &CompanionExtension) -> Result<CompanionManifest> {
     if !extension.supported_version() {
         return Err(Error::Companion(format!(
-            "不支持的面板清单版本 {}（当前支持 v{MIYIN_COMPANION_VERSION}）",
+            "不支持的面板清单版本 {}（当前支持 v{RUSTSTAR_COMPANION_VERSION}）",
             extension.version
         )));
     }

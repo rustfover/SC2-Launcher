@@ -11,7 +11,8 @@ use sha2::{Digest, Sha256};
 use super::{PatchPackage, invalid, paths};
 use crate::archive::{self, TempDir};
 use crate::dev::patch_workspace::{
-    AGGREGATE_MANIFEST, AggregateManifest, PATCH_MANIFEST, PatchManifest, PatchWrite,
+    AGGREGATE_MANIFEST, AggregateManifest, LEGACY_AGGREGATE_MANIFEST, LEGACY_PATCH_MANIFEST,
+    PATCH_MANIFEST, PatchManifest, PatchWrite,
 };
 use crate::error::Result;
 use crate::update::version::{self, Version};
@@ -127,8 +128,9 @@ pub(super) fn open(source: &Path) -> Result<Option<Package>> {
     let zip = temp.path().join("source.zip");
     fs::copy(source, &zip)?;
     let mut files = listing(&zip)?;
-    let single = files.contains_key(PATCH_MANIFEST);
-    let aggregate = files.contains_key(AGGREGATE_MANIFEST);
+    let single = files.contains_key(PATCH_MANIFEST) || files.contains_key(LEGACY_PATCH_MANIFEST);
+    let aggregate =
+        files.contains_key(AGGREGATE_MANIFEST) || files.contains_key(LEGACY_AGGREGATE_MANIFEST);
     match (single, aggregate) {
         (true, false) => {
             let manifest = single_manifest(&zip, &mut files)?;
@@ -159,7 +161,21 @@ pub(super) fn has_marker(source: &Path) -> Result<bool> {
 }
 
 fn is_marker(name: &str) -> bool {
-    name.eq_ignore_ascii_case(PATCH_MANIFEST) || name.eq_ignore_ascii_case(AGGREGATE_MANIFEST)
+    name.eq_ignore_ascii_case(PATCH_MANIFEST)
+        || name.eq_ignore_ascii_case(LEGACY_PATCH_MANIFEST)
+        || name.eq_ignore_ascii_case(AGGREGATE_MANIFEST)
+        || name.eq_ignore_ascii_case(LEGACY_AGGREGATE_MANIFEST)
+}
+
+/// 清单名写新读旧：优先当前品牌名，旧品牌（弥音）清单同样接受。
+fn manifest_name(files: &Files, primary: &str, legacy: &str) -> Result<String> {
+    if files.contains_key(primary) {
+        Ok(primary.to_string())
+    } else if files.contains_key(legacy) {
+        Ok(legacy.to_string())
+    } else {
+        Err(invalid("增量补丁清单缺失"))
+    }
 }
 
 fn zip_magic(path: &Path) -> Result<bool> {
@@ -215,7 +231,8 @@ fn read_manifest<T: DeserializeOwned>(zip: &Path, files: &mut Files, name: &str)
 }
 
 fn single_manifest(zip: &Path, files: &mut Files) -> Result<PatchManifest> {
-    let manifest: PatchManifest = read_manifest(zip, files, PATCH_MANIFEST)?;
+    let name = manifest_name(files, PATCH_MANIFEST, LEGACY_PATCH_MANIFEST)?;
+    let manifest: PatchManifest = read_manifest(zip, files, &name)?;
     validate_header(manifest.format, &manifest.mod_name)?;
     if parse_version(&manifest.from_version)? >= parse_version(&manifest.to_version)? {
         return Err(invalid("补丁目标版本必须高于起始版本"));
@@ -243,7 +260,8 @@ fn single_manifest(zip: &Path, files: &mut Files) -> Result<PatchManifest> {
 }
 
 fn aggregate_package(temp: TempDir, zip: &Path, files: &mut Files) -> Result<Package> {
-    let manifest: AggregateManifest = read_manifest(zip, files, AGGREGATE_MANIFEST)?;
+    let name = manifest_name(files, AGGREGATE_MANIFEST, LEGACY_AGGREGATE_MANIFEST)?;
+    let manifest: AggregateManifest = read_manifest(zip, files, &name)?;
     validate_header(manifest.format, &manifest.mod_name)?;
     let latest = parse_version(&manifest.to_version)?;
     if manifest.patches.is_empty() || manifest.plans.is_empty() {

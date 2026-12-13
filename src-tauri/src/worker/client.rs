@@ -45,7 +45,7 @@ pub(crate) fn ensure() -> Result<(), String> {
     }
 
     // 随机名字 + 一次性 nonce：管道名不可猜，握手能认出「是不是这一次拉起的」
-    let name = format!("miyin-{}", win::random_hex(8)?);
+    let name = format!("ruststar-{}", win::random_hex(8)?);
     let nonce = win::random_hex(16)?;
     let server = win::create_server(&name)?;
 

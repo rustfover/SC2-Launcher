@@ -41,7 +41,7 @@ use windows::core::{PCWSTR, w};
 /// 失败文案里也用它 —— 用户点开就是官方下载页，不用我们再解释一遍。
 const SOURCE_URL: &str = "https://go.microsoft.com/fwlink/p/?LinkId=2124703";
 /// 安装包落地的文件名（放临时目录）。
-const SETUP_NAME: &str = "miyin-webview2-setup.exe";
+const SETUP_NAME: &str = "ruststar-webview2-setup.exe";
 /// 下载块大小。
 const CHUNK: usize = 64 * 1024;
 /// 安装完成后最多等多久：UAC 那条路是异步的，用户可能还要花时间点「是」。
@@ -141,10 +141,10 @@ pub(crate) fn ensure_runtime(temp_root: &Path) -> Result<(), String> {
 
 /// 调试开关：这台机器**已经装了**运行时，用它强制再走一遍安装界面，验证文案与进度。
 ///
-/// 设 MIYIN_WEBVIEW2_DEMO=1 才生效；它只跳过「真的跑安装程序」那一步（见 work），
+/// 设 RUSTSTAR_WEBVIEW2_DEMO=1 才生效；它只跳过「真的跑安装程序」那一步（见 work），
 /// 其余（解析地址、下载、进度、收尾）都是真实流程。release 里也留着 —— 不设环境变量就没人踩到。
 pub(crate) fn demo_mode() -> bool {
-    std::env::var("MIYIN_WEBVIEW2_DEMO").is_ok_and(|value| value == "1")
+    std::env::var("RUSTSTAR_WEBVIEW2_DEMO").is_ok_and(|value| value == "1")
 }
 
 /// 整个「下载 + 安装」的流程，跑在后台线程上。返回失败原因（已经能直接念给用户听）。

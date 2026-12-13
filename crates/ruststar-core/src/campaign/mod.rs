@@ -30,7 +30,9 @@ pub enum CampaignFormat {
     /// CCM 自制战役包：包内任意层级有 `metadata.txt`。
     Ccm,
     /// 锈星/枢纽标准包：包根有 `metadata.json`。
-    #[serde(rename = "miyin")]
+    ///
+    /// 序列化用新品牌名 `ruststar`；旧品牌（弥音）记录里的 `miyin` 读回时同样识别。
+    #[serde(rename = "ruststar", alias = "miyin")]
     Standard,
     /// 没有元数据文件，仅靠目录内容识别。
     #[default]

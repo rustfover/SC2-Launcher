@@ -7,7 +7,7 @@ export type ThemeMode = "light" | "dark";
 /** 实际生效的那一套。 */
 export type Theme = ThemeMode;
 
-export const THEME_KEY = "miyin.theme";
+export const THEME_KEY = "ruststar.theme";
 
 /**
  * 存下来的偏好。

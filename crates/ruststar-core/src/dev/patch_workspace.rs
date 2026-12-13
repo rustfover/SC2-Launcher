@@ -21,13 +21,17 @@ mod tests;
 mod workspace_ignore;
 
 pub use aggregate::{
-    AGGREGATE_MANIFEST, AggregateManifest, AggregatePatch, AggregatePlan, PatchAsset,
-    export_aggregate, plan_aggregate, scan_output_directory,
+    AGGREGATE_MANIFEST, AggregateManifest, AggregatePatch, AggregatePlan,
+    LEGACY_AGGREGATE_MANIFEST, PatchAsset, export_aggregate, plan_aggregate, scan_output_directory,
 };
 pub use paths::list_source_children;
-pub use workspace_ignore::{IGNORE_FILE, WorkspaceIgnore, read_ignore, write_ignore};
+pub use workspace_ignore::{
+    IGNORE_FILE, LEGACY_IGNORE_FILE, WorkspaceIgnore, read_ignore, write_ignore,
+};
 
-pub const PATCH_MANIFEST: &str = "miyin-patch.json";
+pub const PATCH_MANIFEST: &str = "ruststar-patch.json";
+/// 旧品牌（弥音）清单名 —— 只当读取兼容源，写出一律用 [`PATCH_MANIFEST`]。
+pub const LEGACY_PATCH_MANIFEST: &str = "miyin-patch.json";
 const FORMAT: u32 = 1;
 
 // Serialize publication within the launcher and check that the baseline still matches the preview.
@@ -588,7 +592,7 @@ struct PendingFile {
 impl PendingFile {
     fn new(target: &Path) -> Result<Self> {
         let directory = parent(target).join(format!(
-            ".miyin-patch-{}-{}",
+            ".ruststar-patch-{}-{}",
             std::process::id(),
             crate::library::unique_suffix(),
         ));

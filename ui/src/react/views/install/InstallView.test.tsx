@@ -551,24 +551,24 @@ describe("加密包", () => {
     const input = document.querySelector<HTMLInputElement>(".sheet input[type='password']");
     expect(input, "要有密码输入框").not.toBeNull();
 
-    await type(input as HTMLInputElement, "miyin");
+    await type(input as HTMLInputElement, "ruststar");
     await act(async () => {
       button("解锁")?.click();
     });
     await flush();
 
     // 带着密码重新预检了一次，密码框关上
-    expect(prepareImport).toHaveBeenLastCalledWith("locked.zip", "campaign", "miyin");
+    expect(prepareImport).toHaveBeenLastCalledWith("locked.zip", "campaign", "ruststar");
     expect(document.querySelector(".sheet input[type='password']"), "解锁后关掉").toBeNull();
 
     await clickPrimary();
     // 安装时密码要一起传下去 —— 不然后端又只能报"需要密码"
-    expect(importPackageWith).toHaveBeenCalledWith("locked.zip", "hots", "overwrite", "miyin", null);
+    expect(importPackageWith).toHaveBeenCalledWith("locked.zip", "hots", "overwrite", "ruststar", null);
   });
 
   it("密码不对：错误留在框里，可以再试", async () => {
     prepareImport.mockImplementation(async (path, _entry, password) =>
-      password === "miyin" ? preview(path, "hots", "加密包") : lockedPreview(path),
+      password === "ruststar" ? preview(path, "hots", "加密包") : lockedPreview(path),
     );
 
     await mount(["locked.zip"]);

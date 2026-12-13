@@ -5,7 +5,7 @@
 //! `@text
 //! <战役名>.zip
 //! ├── metadata.txt          <- CCM 读这个（键=值）
-//! ├── metadata.json         <- 我们读这个（标准 schema + miyin 扩展，读回时保真）
+//! ├── metadata.json         <- 我们读这个（标准 schema + ruststar 扩展，读回时保真）
 //! ├── paiur01.SC2Map        <- 平铺的地图
 //! ├── HTXL.SC2Mod           <- 平铺的模组
 //! └── RustStar/                <- 我们的附加数据，CCM 不读也不冲突
@@ -25,7 +25,7 @@ use std::path::{Path, PathBuf};
 use crate::archive::Staging;
 
 use crate::campaign::metadata::{CampaignType, PackageKind};
-use crate::campaign::package::{MIYIN_FORMAT_VERSION, PayloadTarget};
+use crate::campaign::package::{PayloadTarget, RUSTSTAR_FORMAT_VERSION};
 use crate::error::Result;
 use crate::library::{Library, Variant, compose, now_seconds};
 
@@ -160,7 +160,7 @@ pub(super) fn write(
     variant: &Variant,
     plan: &Plan,
 ) -> Result<Written> {
-    let miyin = plan.miyin.as_ref().expect("锈星导出计划");
+    let extensions = plan.ruststar.as_ref().expect("锈星导出计划");
     let mut files = 0;
     let mut expanded = Vec::new();
 
@@ -170,7 +170,7 @@ pub(super) fn write(
     write_text(
         staging,
         "metadata.json",
-        &root_metadata(slot_slug, variant, miyin),
+        &root_metadata(slot_slug, variant, extensions),
     )?;
     files += 1;
 
@@ -181,7 +181,7 @@ pub(super) fn write(
         }
         add_path(staging, &item.source, &item.flat_name, &mut files)?;
     }
-    if let Some(companion) = &miyin.companion {
+    if let Some(companion) = &extensions.companion {
         super::companion::write(staging, companion, &mut files)?;
     }
 
@@ -193,7 +193,7 @@ pub(super) fn write(
     )?;
     files += 1;
 
-    if let Some(cover) = &miyin.cover {
+    if let Some(cover) = &extensions.cover {
         add_path(
             staging,
             &cover.source,
@@ -201,7 +201,7 @@ pub(super) fn write(
             &mut files,
         )?;
     }
-    if let Some(doc) = &miyin.doc {
+    if let Some(doc) = &extensions.doc {
         add_path(
             staging,
             &doc.source,
@@ -230,21 +230,21 @@ pub(super) fn write(
     Ok(Written { files, expanded })
 }
 
-/// 根 `metadata.json`：我们的标准 schema + `miyin` 扩展。
-fn root_metadata(slot_slug: &str, variant: &Variant, miyin: &RustStarPlan) -> String {
+/// 根 `metadata.json`：我们的标准 schema + `ruststar` 扩展。
+fn root_metadata(slot_slug: &str, variant: &Variant, extensions: &RustStarPlan) -> String {
     let kind = match variant.kind {
         PackageKind::Campaign => "campaign",
         PackageKind::Patch => "patch",
     };
 
     let mut extensions = serde_json::json!({
-        "format": MIYIN_FORMAT_VERSION,
+        "format": RUSTSTAR_FORMAT_VERSION,
         "kind": kind,
         "id": variant.registration_id,
-        "main_map": miyin.main_map,
+        "main_map": extensions.main_map,
         "tags": variant.tags,
-        "cover": miyin.cover.as_ref().map(|file| format!("{EXPORT_DIR}/{}", file.name)),
-        "doc": miyin.doc.as_ref().map(|file| format!("{EXPORT_DIR}/{}", file.name)),
+        "cover": extensions.cover.as_ref().map(|file| format!("{EXPORT_DIR}/{}", file.name)),
+        "doc": extensions.doc.as_ref().map(|file| format!("{EXPORT_DIR}/{}", file.name)),
         // 覆盖规则要原样带出去，否则「导入 -> 导出 -> 再导入」会丢掉落点
         "overrides": variant.overrides,
         // 作者声明的依赖模组（不是当前勾选状态）
@@ -261,7 +261,7 @@ fn root_metadata(slot_slug: &str, variant: &Variant, miyin: &RustStarPlan) -> St
         "author": variant.author,
         "type": "Campaign",
         "campaign": campaign_value(slot_slug, variant.target_sub.as_deref()),
-        "miyin": extensions,
+        "ruststar": extensions,
         "exported_at": now_seconds(),
         "exported_by": "RustStar Launcher",
         "note": "根 metadata.json 是锈星标准元数据，导入时优先于 metadata.txt；CCM 及其他工具可以忽略它。",
@@ -298,7 +298,7 @@ fn legacy_metadata(slot_slug: &str, variant: &Variant) -> String {
         "exported_at": now_seconds(),
         "exported_by": "RustStar Launcher",
         "miyin": {
-            "format": MIYIN_FORMAT_VERSION,
+            "format": RUSTSTAR_FORMAT_VERSION,
             "id": variant.registration_id,
             "tags": variant.tags,
             "overrides": variant.overrides,

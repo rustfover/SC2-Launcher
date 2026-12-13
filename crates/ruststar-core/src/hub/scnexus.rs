@@ -33,7 +33,7 @@ use sha2::{Digest, Sha256};
 use walkdir::WalkDir;
 
 use crate::campaign::metadata::{CampaignType, CcmMetadata};
-use crate::campaign::package::MIYIN_FORMAT_VERSION;
+use crate::campaign::package::RUSTSTAR_FORMAT_VERSION;
 use crate::error::{Error, Result};
 use crate::library::{self, ImportMode, Library, Variant};
 
@@ -352,8 +352,8 @@ fn write_metadata(
         "author": campaign.author.as_deref(),
         "version": campaign.version.as_deref(),
         "campaign": declared.as_str(),
-        "miyin": {
-            "format": MIYIN_FORMAT_VERSION,
+        "ruststar": {
+            "format": RUSTSTAR_FORMAT_VERSION,
             "id": campaign.id.as_str(),
             "main_map": main_map,
             "tags": tags,

@@ -57,7 +57,7 @@ fn whole_root(root: &Path) -> WorkspaceSpec {
 #[test]
 #[ignore = "需要可读取的星际尖塔试点目录"]
 fn star_spire_read_only_baseline() {
-    let root = PathBuf::from(std::env::var_os("MIYIN_STAR_SPIRE_TEST_ROOT").expect("试点目录"));
+    let root = PathBuf::from(std::env::var_os("RUSTSTAR_STAR_SPIRE_TEST_ROOT").expect("试点目录"));
     let temp = tempfile::tempdir().expect("临时索引目录");
     let index_path = temp.path().join("baseline.json");
     let spec = WorkspaceSpec {
@@ -79,7 +79,7 @@ fn index_and_tree_share_root_ignore_rules_and_prune_excluded_parents() {
     for name in [
         "root.txt",
         "nested/root.txt",
-        "nested/.miyinignore",
+        "nested/.ruststarignore",
         "nested/note.log",
         "nested/keep.log",
         "nested/traces/a/dump.bin",
@@ -95,13 +95,13 @@ fn index_and_tree_share_root_ignore_rules_and_prune_excluded_parents() {
     ] {
         write(&root, name, b"body");
     }
-    write(&root, "nested/.miyinignore", b"*\n");
+    write(&root, "nested/.ruststarignore", b"*\n");
     let rules = concat!(
         "\u{feff}# Root rules\r\n/root.txt\r\n*.log\r\n!keep.log\r\n",
         "nested/**/dump.bin\r\ncache/\r\n!cache/keep.txt\r\n",
         "reopened/\r\n!reopened/\r\nreopened/*\r\n!reopened/keep.txt\r\n",
         "partial/*\r\n!partial/keep.txt\r\n",
-        "\\!literal.txt\r\n\\#literal.txt\r\nfolder-only/\r\n!.miyinignore\r\n",
+        "\\!literal.txt\r\n\\#literal.txt\r\nfolder-only/\r\n!.ruststarignore\r\n",
     );
     write_ignore(&root, rules).unwrap();
     let mut spec = whole_root(&root);
@@ -117,7 +117,7 @@ fn index_and_tree_share_root_ignore_rules_and_prune_excluded_parents() {
     let index = initialize(&dir.path().join("index.json"), &spec, "1").unwrap();
     let expected = [
         "folder-only",
-        "nested/.miyinignore",
+        "nested/.ruststarignore",
         "nested/keep.log",
         "nested/root.txt",
         "payload/keep.txt",
@@ -453,7 +453,7 @@ fn publication_failure_preserves_the_zip_and_index() {
             .unwrap()
             .file_name()
             .to_string_lossy()
-            .starts_with(".miyin-patch-")
+            .starts_with(".ruststar-patch-")
     }));
     export_patch(&index, "2", HashMode::Strict, &dest).unwrap();
     assert_eq!(load_index(&index).unwrap().version, "2");

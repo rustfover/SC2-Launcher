@@ -8,6 +8,8 @@
 
 ---
 
+> **Fork 声明**：本项目 fork 自「弥音启动器（SC2Miyin Launcher）」（[SuperQuail/SC2Miyin-Launcher](https://github.com/SuperQuail/SC2Miyin-Launcher)）。上游仓库已停止维护，现由 rustfover fork 接续维护，品牌更名为锈星 RustStar（内部技术名）/ 肥鱼启动器（显示层）。
+
 ## 它解决什么问题
 
 玩家自制战役的现实是：**同一个战役有七八个版本、几十个补丁**，装第二个就得删第一个；
@@ -116,7 +118,7 @@ docs/                  格式规范与发行说明
 
 - [战役包打包指南](docs/package-authoring.md) —— 编写 `metadata.json`、填写简介和声明说明文档的示例
 - [战役包 / 补丁包格式规范](docs/package-format.md) —— 兼容 CCM 与枢纽标准，
-  扩展放在 `miyin` 命名空间
+  扩展放在 `ruststar` 命名空间（兼容旧 `miyin` 写法）
 - [发行说明](docs/release-notes/)
 - [AGENTS.md](AGENTS.md) —— 项目约定（含 SC2 领域知识与踩过的坑）
 

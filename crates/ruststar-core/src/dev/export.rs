@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::{Error, Result};
 
-/// 包的元数据。写进 `metadata.json` 的顶层 + `miyin` 命名空间。
+/// 包的元数据。写进 `metadata.json` 的顶层 + `ruststar` 命名空间。
 ///
 /// 字段都允许空 —— 开发者可以先导一个能用的包出来，细节以后再补。
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
@@ -185,9 +185,9 @@ fn ccm_metadata(meta: &PackageMeta) -> String {
 /// 拼 `metadata.json`。
 ///
 /// 顶层字段走**星际枢纽 / CCM 都认**的那几个名字；锈星自己的东西一律塞进
-/// `miyin` 命名空间，别的工具直接忽略。
+/// `ruststar` 命名空间，别的工具直接忽略；旧品牌的 `miyin` 命名空间读回时同样识别。
 fn metadata_json(meta: &PackageMeta) -> Result<String> {
-    let mut miyin = serde_json::Map::new();
+    let mut extensions = serde_json::Map::new();
     let mut object = serde_json::Map::new();
 
     // 空字段一律不写 —— 约定里每个字段都是可选的，
@@ -207,18 +207,18 @@ fn metadata_json(meta: &PackageMeta) -> Result<String> {
     put(&mut object, "campaign", meta.campaign.as_ref());
     put(&mut object, "cover", meta.cover.as_ref());
 
-    put(&mut miyin, "id", meta.id.as_ref());
-    put(&mut miyin, "kind", meta.kind.as_ref());
-    put(&mut miyin, "doc", meta.doc.as_ref());
-    put(&mut miyin, "modid", meta.modid.as_ref());
+    put(&mut extensions, "id", meta.id.as_ref());
+    put(&mut extensions, "kind", meta.kind.as_ref());
+    put(&mut extensions, "doc", meta.doc.as_ref());
+    put(&mut extensions, "modid", meta.modid.as_ref());
     if !meta.mods.is_empty() {
-        miyin.insert(
+        extensions.insert(
             "mods".to_string(),
             serde_json::Value::from(meta.mods.clone()),
         );
     }
     if !meta.tags.is_empty() {
-        miyin.insert(
+        extensions.insert(
             "tags".to_string(),
             serde_json::Value::from(meta.tags.clone()),
         );
@@ -231,7 +231,7 @@ fn metadata_json(meta: &PackageMeta) -> Result<String> {
         .as_ref()
         .is_none_or(|text| text.trim().is_empty())
     {
-        put(&mut miyin, "main_map", meta.main_map.as_ref());
+        put(&mut extensions, "main_map", meta.main_map.as_ref());
     }
 
     // **声明的格式版本 = 实际用到的最高那一档**（约定 §5）：
@@ -240,10 +240,13 @@ fn metadata_json(meta: &PackageMeta) -> Result<String> {
     if meta.kind.is_some() {
         format = format.max(2);
     }
-    miyin.insert("format".to_string(), serde_json::Value::from(format));
+    extensions.insert("format".to_string(), serde_json::Value::from(format));
 
     // 键排一下序，生成的文件 diff 起来好看
-    object.insert("miyin".to_string(), serde_json::Value::Object(miyin));
+    object.insert(
+        "ruststar".to_string(),
+        serde_json::Value::Object(extensions),
+    );
 
     serde_json::to_string_pretty(&serde_json::Value::Object(object))
         .map_err(|error| Error::PackageRejected(format!("元数据写不出来：{error}")))
@@ -323,7 +326,7 @@ mod tests {
         assert!(text.contains("我的战役"));
         assert!(
             !text.contains("\"format\": 1\n}") && !text.trim_start().starts_with("{\n  \"format\""),
-            "顶层不该有 format —— 版本声明在 miyin.format 里：{text}"
+            "顶层不该有 format —— 版本声明在 ruststar.format 里：{text}"
         );
         assert!(
             text.contains("\"format\": 1"),

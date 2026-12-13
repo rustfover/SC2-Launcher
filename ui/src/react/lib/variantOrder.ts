@@ -12,7 +12,7 @@
  */
 
 /** localStorage 的键。 */
-export const VARIANT_ORDER_KEY = "miyin.variantOrder";
+export const VARIANT_ORDER_KEY = "ruststar.variantOrder";
 
 /** 全部槽位的顺序表。读不出来（隐私模式 / 存坏了）就当没排过。 */
 export function readVariantOrder(): Record<string, string[]> {

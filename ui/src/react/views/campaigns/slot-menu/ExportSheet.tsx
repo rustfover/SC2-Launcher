@@ -26,7 +26,7 @@ export function ExportSheet({
   onBusy?: (busy: boolean) => void;
   onClose: () => void;
 }) {
-  const [format, setFormat] = useState<ExportFormat>("miyin");
+  const [format, setFormat] = useState<ExportFormat>("ruststar");
   const [mergePatches, setMergePatches] = useState(true);
   const [preview, setPreview] = useState<ExportPreview | null>(null);
   const [previewing, setPreviewing] = useState(true);
@@ -70,7 +70,7 @@ export function ExportSheet({
   const blocked =
     checking || previewError !== null || (previewReady && preview !== null && !preview.supported);
   const losses = previewReady ? (preview?.losses ?? []) : [];
-  const formatName = format === "miyin" ? "锈星包" : "星际枢纽包";
+  const formatName = format === "ruststar" ? "锈星包" : "星际枢纽包";
 
   async function runExport(): Promise<void> {
     if (blocked || exporting) return;
@@ -117,9 +117,9 @@ export function ExportSheet({
       <div className="export-formats">
         <button
           type="button"
-          className={"export-format" + (format === "miyin" ? " export-format--on" : "")}
-          aria-pressed={format === "miyin"}
-          onClick={() => setFormat("miyin")}
+          className={"export-format" + (format === "ruststar" ? " export-format--on" : "")}
+          aria-pressed={format === "ruststar"}
+          onClick={() => setFormat("ruststar")}
         >
           <span className="export-format__head">
             <span className="export-format__title">锈星包格式</span>

@@ -17,7 +17,7 @@ import { MergeDialog } from "./MergeDialog";
 
 const status: MergeStatus = {
   local: "D:\\Code\\Rust\\HSCL\\target\\debug\\data",
-  target: "D:\\Game\\BLZ\\miyin_launcher_data",
+  target: "D:\\Game\\BLZ\\ruststar_launcher_data",
   additions: [
     { slot: "wol", variant: "wol-reborn-150", variant_name: "自由之翼：重生 v1.5.0", bytes: 1_402_000_000 },
     { slot: "lotv", variant: "lotv-scroll", variant_name: "虚空之遗：残卷", bytes: 412_000_000 },

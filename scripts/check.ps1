@@ -65,7 +65,7 @@ Step '前端单元测试（组件接线）' {
 }
 
 Step '包端到端（自己造的测试包）' {
-    cargo test -p miyin-core --test packages
+    cargo test -p ruststar-core --test packages
 }
 
 # 拿 reference/ 里的**真实战役包**再跑一遍冒烟。
@@ -73,7 +73,7 @@ Step '包端到端（自己造的测试包）' {
 # 自己机器上验证用，CI 和别人的机器上没有这个目录。
 if ($Full -and (Test-Path (Join-Path $root 'reference'))) {
     Step '真实包冒烟（可选，需 reference/）' {
-        cargo run --release -p miyin-core --example verify-mod-deploy -- 'reference/战役与补丁/疯批帝国军械库2.4.zip'
+        cargo run --release -p ruststar-core --example verify-mod-deploy -- 'reference/战役与补丁/疯批帝国军械库2.4.zip'
     }
 }
 

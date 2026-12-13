@@ -684,7 +684,7 @@ mod tests {
             "launcher": {
                 "dir": ".",
                 "exe": "a.exe",
-                "env": {"SC2PATH": "{sc2}", "MIYIN_TEST": "1"},
+                "env": {"SC2PATH": "{sc2}", "RUSTSTAR_TEST": "1"},
                 "config": [{"file": "launcher.ini", "set": {"GameRoot": "{sc2}"}}]
             }
         });
@@ -701,11 +701,11 @@ mod tests {
 
         let envs = prepare_launch(dir.path(), &extension, Some(Path::new("D:\\Game\\SC2")));
         assert!(envs.contains(&("SC2PATH".to_string(), "D:\\Game\\SC2".to_string())));
-        assert!(envs.contains(&("MIYIN_TEST".to_string(), "1".to_string())));
+        assert!(envs.contains(&("RUSTSTAR_TEST".to_string(), "1".to_string())));
         let ini = std::fs::read_to_string(dir.path().join("launcher.ini")).unwrap();
         assert!(ini.contains("GameRoot=D:\\Game\\SC2"));
 
         let none = prepare_launch(dir.path(), &extension, None);
-        assert_eq!(none, vec![("MIYIN_TEST".to_string(), "1".to_string())]);
+        assert_eq!(none, vec![("RUSTSTAR_TEST".to_string(), "1".to_string())]);
     }
 }

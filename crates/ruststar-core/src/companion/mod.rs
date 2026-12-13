@@ -14,7 +14,7 @@ pub use health::HEALTH_POLL_INTERVAL;
 pub use manifest::{
     CompanionContent, CompanionExtension, CompanionHealth, CompanionLauncher, CompanionManifest,
     CompanionPanel, CompanionPlan, CompanionRequirements, CompanionRuntime,
-    DEFAULT_READY_TIMEOUT_MS, MIYIN_COMPANION_VERSION, load_manifest, normalize_content_root,
+    DEFAULT_READY_TIMEOUT_MS, RUSTSTAR_COMPANION_VERSION, load_manifest, normalize_content_root,
     parse_manifest, plan, read_extension,
 };
 pub use port::{ensure_port_owner, free_port};

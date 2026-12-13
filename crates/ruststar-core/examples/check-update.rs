@@ -11,8 +11,8 @@ use ruststar_core::update::net::{self, NetworkSettings, ProxyMode};
 fn main() {
     let mut settings = NetworkSettings::default();
 
-    // 允许用环境变量临时试直连：MIYIN_PROXY=off
-    if std::env::var("MIYIN_PROXY").is_ok_and(|value| value.eq_ignore_ascii_case("off")) {
+    // 允许用环境变量临时试直连：RUSTSTAR_PROXY=off
+    if std::env::var("RUSTSTAR_PROXY").is_ok_and(|value| value.eq_ignore_ascii_case("off")) {
         settings.proxy_mode = ProxyMode::Off;
     }
 

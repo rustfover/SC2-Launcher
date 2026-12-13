@@ -22,7 +22,7 @@ fn main() {
     };
     let package = PathBuf::from(package);
 
-    let work = std::env::temp_dir().join("miyin-try-mod");
+    let work = std::env::temp_dir().join("ruststar-try-mod");
     let _ = std::fs::remove_dir_all(&work);
 
     // ---- 假的游戏安装 ----

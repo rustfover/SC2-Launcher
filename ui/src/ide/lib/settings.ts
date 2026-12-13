@@ -2,7 +2,8 @@
 import type { WorkspaceSpec } from "../patch-workspace/api";
 
 const LEGACY_SETTINGS_KEY = "miyin.dev.settings";
-const PROJECT_SETTINGS_KEY = "miyin.dev.projects";
+const LEGACY_PROJECTS_KEY = "ruststar.dev.projects";
+const PROJECT_SETTINGS_KEY = "ruststar.dev.projects";
 
 /** 表单里的包信息。 */
 export type DevMeta = {
@@ -77,7 +78,11 @@ export function newProject(id: string, name: string): DevProject {
 export function loadProjects(): ProjectSettings {
   const empty: ProjectSettings = { version: 1, activeId: null, projects: [] };
   try {
-    const raw = localStorage.getItem(PROJECT_SETTINGS_KEY);
+    let raw = localStorage.getItem(PROJECT_SETTINGS_KEY);
+    if (!raw) {
+      // 换皮前的项目键（弥音）：读一次迁移，写回时落到新键
+      raw = localStorage.getItem(LEGACY_PROJECTS_KEY);
+    }
     if (raw) {
       const saved = JSON.parse(raw) as ProjectSettings;
       if (saved?.version === 1 && Array.isArray(saved.projects)) {

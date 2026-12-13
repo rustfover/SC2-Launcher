@@ -90,7 +90,7 @@ describe("startup announcement eligibility", () => {
   });
 
   it("keeps the app usable with corrupt or blocked storage", async () => {
-    localStorage.setItem("miyin.startup-announcements.seen.v1", "not JSON");
+    localStorage.setItem("ruststar.startup-announcements.seen.v1", "not JSON");
     const config = parseStartupAnnouncements([item]);
     const { startupQueue, recordShown } = await import("./startupQueue");
     expect(startupQueue(config, "1.0.1")).toEqual(config);

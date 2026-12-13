@@ -1,11 +1,11 @@
 # 锈星战役包 / 补丁包格式
 
 > 本文是包作者与启动器实现之间的唯一格式契约。
-> 当前 **`miyin.format = 3`**；战役自带控制面板使用独立的 **companion v1**，详见 [companion-launcher.md](companion-launcher.md)。
+> 当前 **`ruststar.format = 3`**（旧包的 `miyin.format` 仍被识别）；战役自带控制面板使用独立的 **companion v1**，详见 [companion-launcher.md](companion-launcher.md)。
 
 ## 1. 基本约定
 
-- 兼容 CCM 与星际枢纽标准包的既有内容；锈星扩展放在 `miyin` 命名空间。
+- 兼容 CCM 与星际枢纽标准包的既有内容；锈星扩展放在 `ruststar` 命名空间（兼容旧 `miyin` 写法）。
 - 压缩包与目录都可导入。zip、7z、rar、tar、cpio 等统一由内置 7-Zip 读取；加密包显式传密码。
 - 条目名含 `..`、绝对路径、盘符或 UNC 时拒绝；解压上限为 8 GiB、100000 个条目。
 - 元数据优先按 UTF-8 解码，失败退回 GBK。
@@ -21,7 +21,7 @@
 | 镜像包 | 内容根直接含 `Maps/`、`Mods/` 或 `Interfaces/` |
 | 最小地图包 | 只有地图、没有元数据 |
 
-`metadata.txt` 使用大小写不敏感的 `键=值`，值取第一个 `=` 之后的内容。`metadata.json` 使用标准字段加 `miyin` 扩展；两者同时存在时标准元数据优先。
+`metadata.txt` 使用大小写不敏感的 `键=值`，值取第一个 `=` 之后的内容。`metadata.json` 使用标准字段加 `ruststar` 扩展（旧包的 `miyin` 扩展仍被识别）；两者同时存在时标准元数据优先。
 
 | JSON 字段 | CCM 键 | 说明 |
 | --- | --- | --- |
@@ -30,18 +30,18 @@
 | `author` | `author` | 作者；无元数据时记为「未知作者」 |
 | `campaign` | `campaign` | 归属资料片或 `custom` |
 | `version` | `version` | 自由版本字符串；建议含数字以便比较 |
-| `id` | `id` | 注册 ID；`miyin.id` 优先 |
-| `cover` | `cover` | 封面图相对版本目录的路径；`miyin.cover` 优先 |
-| `main_map` | `mainmap` | 自制战役入口地图；`miyin.main_map` 优先 |
-| `doc` | `doc` | 详细说明 PDF 在导入后版本目录内的相对路径；`miyin.doc` 优先 |
-| `modid` | `modid` | 模组身份；`miyin.modid` 优先 |
-| `mods` | `mods` | 依赖模组；`miyin.mods` 优先 |
-| `tags` | `tags` | 标签；JSON 使用 `miyin.tags` 数组 |
-| — | — | `miyin.format`：当前 `3` |
-| — | `kind` | `miyin.kind`：`campaign`（默认）或 `patch` |
-| — | — | `miyin.overrides`：覆盖规则，格式 3 |
-| — | — | `miyin.patch.requires` / `miyin.patch.priority`：补丁依赖与优先级 |
-| — | — | `miyin.companion`：companion v1 指针 |
+| `id` | `id` | 注册 ID；`ruststar.id` 优先 |
+| `cover` | `cover` | 封面图相对版本目录的路径；`ruststar.cover` 优先 |
+| `main_map` | `mainmap` | 自制战役入口地图；`ruststar.main_map` 优先 |
+| `doc` | `doc` | 详细说明 PDF 在导入后版本目录内的相对路径；`ruststar.doc` 优先 |
+| `modid` | `modid` | 模组身份；`ruststar.modid` 优先 |
+| `mods` | `mods` | 依赖模组；`ruststar.mods` 优先 |
+| `tags` | `tags` | 标签；JSON 使用 `ruststar.tags` 数组 |
+| — | — | `ruststar.format`：当前 `3` |
+| — | `kind` | `ruststar.kind`：`campaign`（默认）或 `patch` |
+| — | — | `ruststar.overrides`：覆盖规则，格式 3 |
+| — | — | `ruststar.patch.requires` / `ruststar.patch.priority`：补丁依赖与优先级 |
+| — | — | `ruststar.companion`：companion v1 指针 |
 
 注册 ID 缺失时由启动器生成；同一战役的多个版本通过它识别。版本号只用于比较，不承担格式协商。
 
@@ -112,7 +112,7 @@ companion v1 必须显式声明 `content.root`。它相对**版本目录**，优
 
 ```json
 {
-  "miyin": {
+  "ruststar": {
     "format": 3,
     "overrides": [
       { "from": "extra/Interfaces", "to": "Interfaces" },
@@ -133,12 +133,12 @@ companion 包不要用 `overrides` 搬动 `launcher/` 或 `runtime/`；它们通
 
 ## 7. 补丁包
 
-补丁是覆盖层，不是战役。元数据可写 `miyin.kind: "patch"`；没有地图、只有模组时也会被推断为补丁。
+补丁是覆盖层，不是战役。元数据可写 `ruststar.kind: "patch"`；没有地图、只有模组时也会被推断为补丁。
 
 | 字段 | 含义 |
 | --- | --- |
-| `miyin.patch.requires` | 依赖战役的注册 ID 或名称；非空可自动匹配，为空只能手动指定 |
-| `miyin.patch.priority` | 默认 100；数值大的后覆盖 |
+| `ruststar.patch.requires` | 依赖战役的注册 ID 或名称；非空可自动匹配，为空只能手动指定 |
+| `ruststar.patch.priority` | 默认 100；数值大的后覆盖 |
 
 同一路径在多层出现时取最高优先级；优先级相同时按挂载顺序。合成不改动原始层，铺进游戏目录的文件全部记账，撤下即还原。
 
@@ -175,7 +175,7 @@ companion 版本使用锈星格式导出时，载荷平铺到包根；`launcher/
 
 ## 9. 安全与版本
 
-- `miyin.format` 高于启动器支持的 `3` 时明确拒绝，不猜着解析。
-- companion 使用独立版本 `1`；它的可选性不提升 `miyin.format`。
-- 改变既有字段语义或新增正确安装必须理解的字段时，提升 `miyin.format`；新增可选扩展不提升。
+- `ruststar.format` 高于启动器支持的 `3` 时明确拒绝，不猜着解析。
+- companion 使用独立版本 `1`；它的可选性不提升 `ruststar.format`。
+- 改变既有字段语义或新增正确安装必须理解的字段时，提升 `ruststar.format`；新增可选扩展不提升。
 - companion 的严格嵌套清单、Origin 校验、窗口导航、取消/单飞和导出保真规则以 [companion-launcher.md](companion-launcher.md) 为准。

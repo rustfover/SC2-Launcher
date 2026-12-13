@@ -55,7 +55,7 @@ fn loss_kinds(losses: &[crate::library::export::ExportLoss]) -> Vec<&str> {
 
 /// 锈星包：根 metadata.json + metadata.txt + RustStar/ 附加数据；导入回来元数据要保真。
 #[test]
-fn miyin_export_round_trips_metadata() {
+fn ruststar_export_round_trips_metadata() {
     let fixture = fixture();
     let metadata = r#"{
         "name": "重生之遗",
@@ -99,7 +99,7 @@ fn miyin_export_round_trips_metadata() {
             format: ExportFormat::RustStar,
         },
     )
-    .expect("export miyin");
+    .expect("export ruststar");
 
     assert_eq!(report.format, ExportFormat::RustStar);
     assert_eq!(report.maps, 1);
@@ -436,19 +436,19 @@ fn custom_campaign_is_unsupported_for_scnexus_but_still_exportable() {
     assert!(!scnexus.supported, "自制战役不是 SCNexus 标准 Campaign 包");
     assert!(loss_kinds(&scnexus.losses).contains(&"custom_campaign"));
 
-    let miyin = preview(
+    let ruststar = preview(
         &fixture.library,
         "custom",
         &variant,
         false,
         ExportFormat::RustStar,
     )
-    .expect("preview miyin");
-    assert!(miyin.supported);
+    .expect("preview ruststar");
+    assert!(ruststar.supported);
     assert!(
-        !loss_kinds(&miyin.losses).contains(&"custom_campaign"),
+        !loss_kinds(&ruststar.losses).contains(&"custom_campaign"),
         "锈星包没有这种限制：{:?}",
-        miyin.losses
+        ruststar.losses
     );
 }
 
@@ -629,11 +629,11 @@ fn companion_export_round_trips_assets_payload_and_manifest() {
     );
 
     let root = read_zip_json(&destination, "metadata.json");
-    assert_eq!(root["miyin"]["companion"]["version"], 1);
-    assert_eq!(root["miyin"]["companion"]["manifest"], "package.json");
-    assert_eq!(root["miyin"]["main_map"], "a.SC2Map");
-    assert_eq!(root["miyin"]["cover"], "RustStar/cover.png");
-    assert_eq!(root["miyin"]["doc"], "RustStar/manual.pdf");
+    assert_eq!(root["ruststar"]["companion"]["version"], 1);
+    assert_eq!(root["ruststar"]["companion"]["manifest"], "package.json");
+    assert_eq!(root["ruststar"]["main_map"], "a.SC2Map");
+    assert_eq!(root["ruststar"]["cover"], "RustStar/cover.png");
+    assert_eq!(root["ruststar"]["doc"], "RustStar/manual.pdf");
     let manifest = read_zip_json(&destination, "package.json");
     assert_eq!(manifest["content"]["root"], ".");
     assert_eq!(manifest["launcher"]["dir"], "launcher");

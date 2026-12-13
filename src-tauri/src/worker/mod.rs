@@ -35,7 +35,7 @@ pub(crate) fn run_if_requested() -> bool {
         return false;
     };
 
-    // 助手进程也落日志：目录由父进程启动时塞进 MIYIN_LOG_DIR、spawn 时继承
+    // 助手进程也落日志：目录由父进程启动时塞进 RUSTSTAR_LOG_DIR、spawn 时继承
     //（见 logging::init_for_worker）。guard 活到本函数结束，serve 跑完进程就退。
     let _log_guard = crate::logging::init_for_worker();
 
@@ -156,12 +156,12 @@ mod tests {
     fn worker_mode_is_recognised() {
         let found = args(&[
             "--privileged-worker",
-            r"\\.\pipe\miyin-abc",
+            r"\\.\pipe\ruststar-abc",
             "--nonce",
             "deadbeef",
         ])
         .expect("应当认出助手模式");
-        assert_eq!(found.pipe, r"\\.\pipe\miyin-abc");
+        assert_eq!(found.pipe, r"\\.\pipe\ruststar-abc");
         assert_eq!(found.nonce, "deadbeef");
     }
 
@@ -176,7 +176,7 @@ mod tests {
     #[test]
     fn pipe_without_nonce_is_not_a_worker() {
         // nonce 是握手的一半凭据，缺了就只能继续当普通启动器 —— 不能进助手模式。
-        assert!(args(&["--privileged-worker", "miyin-abc"]).is_none());
-        assert!(args(&["--privileged-worker", "miyin-abc", "--nonce", " "]).is_none());
+        assert!(args(&["--privileged-worker", "ruststar-abc"]).is_none());
+        assert!(args(&["--privileged-worker", "ruststar-abc", "--nonce", " "]).is_none());
     }
 }

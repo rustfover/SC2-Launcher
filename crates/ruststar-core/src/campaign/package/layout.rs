@@ -372,7 +372,7 @@ mod tests {
     }
 
     #[test]
-    fn our_own_miyin_namespace_is_not_a_game_root() {
+    fn our_own_ruststar_namespace_is_not_a_game_root() {
         // 导出包会把补丁原文塞进 RustStar/patches/…（里面可能有 Mods/…）——
         // 那不是包内容，不能当成游戏根
         let found = layout(

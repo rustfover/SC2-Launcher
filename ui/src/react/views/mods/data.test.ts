@@ -70,22 +70,22 @@ describe("groupMods —— 按「来源 → 战役 → 版本」分组", () => {
 
   it("独立模组按 modid 归并：同一个模组的多个版本显示成一组", () => {
     const groups = groupMods([
-      mod("standalone", { modid: "miyin.core", path: "Mods/core-1", name: "核心 1" }),
-      mod("standalone", { modid: "miyin.core", path: "Mods/core-2", name: "核心 2" }),
+      mod("standalone", { modid: "ruststar.core", path: "Mods/core-1", name: "核心 1" }),
+      mod("standalone", { modid: "ruststar.core", path: "Mods/core-2", name: "核心 2" }),
     ]);
 
     expect(groups).toHaveLength(1);
     expect(groups[0].mods).toHaveLength(2);
-    expect(groups[0].slotName).toBe("miyin.core");
+    expect(groups[0].slotName).toBe("ruststar.core");
   });
 
   it("独立模组的 modid 不同的各成一组", () => {
     const groups = groupMods([
-      mod("standalone", { modid: "miyin.core", path: "Mods/core" }),
-      mod("standalone", { modid: "miyin.ui", path: "Mods/ui" }),
+      mod("standalone", { modid: "ruststar.core", path: "Mods/core" }),
+      mod("standalone", { modid: "ruststar.ui", path: "Mods/ui" }),
     ]);
 
-    expect(groups.map((group) => group.slotName)).toEqual(["miyin.core", "miyin.ui"]);
+    expect(groups.map((group) => group.slotName)).toEqual(["ruststar.core", "ruststar.ui"]);
   });
 
   it("独立模组没有 modid 时按路径归并，标题退回模组名", () => {

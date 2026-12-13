@@ -645,7 +645,7 @@ pub fn run() {
     }
     // SAFETY: 启动早期、尚未启动其它线程；worker 进程从本进程继承环境。
     unsafe {
-        std::env::set_var("MIYIN_TEMP", &paths.temp);
+        std::env::set_var("RUSTSTAR_TEMP", &paths.temp);
     }
     platform::set_log_dir(paths.logs.clone());
 
@@ -667,7 +667,7 @@ pub fn run() {
                 }
             }
         }
-        // 调试开关：这台机器已经装了运行时，用 MIYIN_WEBVIEW2_DEMO=1 强制再走一遍安装界面
+        // 调试开关：这台机器已经装了运行时，用 RUSTSTAR_WEBVIEW2_DEMO=1 强制再走一遍安装界面
         if webview2_install::demo_mode()
             && let Err(reason) = webview2_install::ensure_runtime(&paths.temp)
         {
@@ -988,7 +988,7 @@ fn setup_tray(app: &tauri::AppHandle) -> tauri::Result<()> {
     let quit = MenuItem::with_id(app, "quit", "退出启动器", true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&show, &quit])?;
 
-    let mut builder = TrayIconBuilder::with_id("miyin-tray")
+    let mut builder = TrayIconBuilder::with_id("ruststar-tray")
         .tooltip("肥鱼启动器")
         .menu(&menu)
         .show_menu_on_left_click(false)

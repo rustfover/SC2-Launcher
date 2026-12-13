@@ -4,7 +4,8 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use super::{
-    IGNORE_FILE, PatchIndex, TrackedPath, WorkspaceIgnore, WorkspaceSpec, invalid, parent,
+    IGNORE_FILE, LEGACY_IGNORE_FILE, PatchIndex, TrackedPath, WorkspaceIgnore, WorkspaceSpec,
+    invalid, parent,
 };
 use crate::error::Result;
 
@@ -333,8 +334,12 @@ pub(super) fn check_untracked(spec: &WorkspaceSpec, path: &Path) -> Result<()> {
         .ancestors()
         .find(|ancestor| same_location(ancestor, &root));
     if inside.is_some() {
-        if same_location(path, &root.join(IGNORE_FILE)) {
-            return Err(invalid(format!("补丁输出不能覆盖 {IGNORE_FILE}")));
+        if same_location(path, &root.join(IGNORE_FILE))
+            || same_location(path, &root.join(LEGACY_IGNORE_FILE))
+        {
+            return Err(invalid(format!(
+                "补丁输出不能覆盖 {IGNORE_FILE}（旧名 {LEGACY_IGNORE_FILE} 同样受保护）"
+            )));
         }
         let relative = path
             .components()

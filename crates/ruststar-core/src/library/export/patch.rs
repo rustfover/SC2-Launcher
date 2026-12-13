@@ -72,8 +72,8 @@ pub fn export_patch(library: &Library, patch: &Patch, destination: &Path) -> Res
         "priority": patch.priority,
         "exported_at": now_seconds(),
         "exported_by": "RustStar Launcher",
-        "miyin": {
-            "format": crate::campaign::package::MIYIN_FORMAT_VERSION,
+        "ruststar": {
+            "format": crate::campaign::package::RUSTSTAR_FORMAT_VERSION,
             "id": patch.registration_id,
             "kind": "patch",
         },

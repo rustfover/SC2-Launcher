@@ -341,13 +341,13 @@ impl Context {
             .filter(|path| !path.as_os_str().is_empty());
         validate_data_root(&data_root, &installation, configured.as_deref())?;
 
-        // 提权进程不一定继承 UI 的 MIYIN_TEMP；按已验过的数据根重设，临时解压落在 temp/。
+        // 提权进程不一定继承 UI 的 RUSTSTAR_TEMP；按已验过的数据根重设，临时解压落在 temp/。
         // SAFETY: 助手在 serve 前单线程，这里只写一次，之后 core 只读。
         unsafe {
-            std::env::set_var("MIYIN_TEMP", data_root.join("temp"));
+            std::env::set_var("RUSTSTAR_TEMP", data_root.join("temp"));
         }
 
-        // MIYIN_7Z 同理：内置 7-Zip 的路径是 UI 进程算出来的，提权换了一个进程就没了。
+        // RUSTSTAR_7Z 同理：内置 7-Zip 的路径是 UI 进程算出来的，提权换了一个进程就没了。
         // 不在这里重新准备一次，导入战役包的第一步（读包清单）就会报「没有拿到内置 7-Zip 的路径」。
         crate::sevenzip::prepare_for_startup(&DataPaths::new(data_root.clone()));
 
@@ -570,7 +570,7 @@ mod tests {
     impl Scratch {
         fn new(tag: &str) -> Self {
             let dir =
-                std::env::temp_dir().join(format!("miyin-worker-{tag}-{}", std::process::id()));
+                std::env::temp_dir().join(format!("ruststar-worker-{tag}-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
             std::fs::create_dir_all(&dir).expect("建临时目录");
             Self(dir)

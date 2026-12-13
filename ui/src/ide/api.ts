@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 
-/** 和 Rust 那边 `miyin_core::dev` 一一对应。 */
+/** 和 Rust 那边 `ruststar_core::dev` 一一对应。 */
 export type DevEntry = {
   path: string;
   abs: string;
@@ -83,7 +83,7 @@ export async function pickDirectory(): Promise<string | null> {
   }
 }
 
-/** 一次提交里的一条。对应 `miyin_core::dev::history::Snapshot`。 */
+/** 一次提交里的一条。对应 `ruststar_core::dev::history::Snapshot`。 */
 export type CommitSnapshot = { path: string; bytes: number; modified_ms: number };
 
 export type CommitRecord = {
@@ -139,7 +139,7 @@ export async function diff(pkg: string, from: number, to: number): Promise<Histo
   }
 }
 
-/** 导出时用的包元数据。对应 `miyin_core::dev::export::PackageMeta`。 */
+/** 导出时用的包元数据。对应 `ruststar_core::dev::export::PackageMeta`。 */
 export type PackageMeta = {
   name: string;
   author?: string | null;

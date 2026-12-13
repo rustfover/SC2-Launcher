@@ -41,7 +41,7 @@ fn init_preview_export_round_trip() {
     fs::write(root.join("source/组件/replace.xml"), b"old").unwrap();
     fs::write(root.join("source/组件/delete.xml"), b"gone").unwrap();
     fs::write(root.join("source/组件/ignored.txt"), b"ignored").unwrap();
-    fs::write(root.join("source/.miyinignore"), b"*.txt\n").unwrap();
+    fs::write(root.join("source/.ruststarignore"), b"*.txt\n").unwrap();
     fs::write(root.join("source/unselected.SC2Map"), b"not selected").unwrap();
 
     let init = [
@@ -119,7 +119,7 @@ fn init_preview_export_round_trip() {
     assert!(path.ends_with("patches/patch-1.0.0-1.1.0-2.zip"));
     let mut zip = zip::ZipArchive::new(File::open(path).unwrap()).unwrap();
     let manifest: Value =
-        serde_json::from_reader(zip.by_name("miyin-patch.json").unwrap()).unwrap();
+        serde_json::from_reader(zip.by_name("ruststar-patch.json").unwrap()).unwrap();
     assert_eq!(manifest, planned);
     for (file, expected) in [("new.xml", "new"), ("replace.xml", "replacement")] {
         let mut content = String::new();

@@ -20,7 +20,7 @@
 ## 影响面
 
 - [ ] 改了面向用户的文案（需要同步 `docs/`）
-- [ ] 改了包格式（需要同步 `docs/package-format.md` 与 `MIYIN_FORMAT_VERSION`）
+- [ ] 改了包格式（需要同步 `docs/package-format.md` 与 `RUSTSTAR_FORMAT_VERSION`）
 - [ ] 改了版本号（三处必须一致，见 AGENTS.md §15.1）
 - [ ] 新增了依赖（需在描述里说明理由与替代方案）
 

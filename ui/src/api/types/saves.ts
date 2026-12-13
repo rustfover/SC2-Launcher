@@ -1,13 +1,13 @@
-// 与 Rust 侧 `miyin-core` 的序列化结构一一对应（均为 snake_case）。
+// 与 Rust 侧 `ruststar-core` 的序列化结构一一对应（均为 snake_case）。
 // 存档：扫描、备份、还原与存档隔离。
 
-/** 存档里的一个文件。对应 `miyin_core::saves::SaveFile`。 */
+/** 存档里的一个文件。对应 `ruststar_core::saves::SaveFile`。 */
 export interface SaveFile {
   name: string;
   bytes: number;
 }
 
-/** 一个存档文件（`*.SC2Save`）。对应 `miyin_core::saves::SaveEntry`。 */
+/** 一个存档文件（`*.SC2Save`）。对应 `ruststar_core::saves::SaveEntry`。 */
 export interface SaveEntry {
   /** 账号目录名（`Accounts/<账号>` 那一层，通常是数字 id）。 */
   account: string;
@@ -23,7 +23,7 @@ export interface SaveEntry {
   modified: number;
 }
 
-/** 一个 Banks 文件（`*.SC2Bank`）。对应 `miyin_core::saves::BankEntry`。 */
+/** 一个 Banks 文件（`*.SC2Bank`）。对应 `ruststar_core::saves::BankEntry`。 */
 export interface BankEntry {
   account: string;
   region: string;
@@ -45,7 +45,7 @@ export interface SaveInventory {
   banks: BankEntry[];
 }
 
-/** 现在的存档里有什么。对应 `miyin_core::saves::SaveSet`。 */
+/** 现在的存档里有什么。对应 `ruststar_core::saves::SaveSet`。 */
 export interface SaveSet {
   files: SaveFile[];
   bytes: number;

@@ -11,7 +11,7 @@ use crate::campaign::{CampaignFormat, HealthIssue};
 
 use super::extract::read_entry;
 use super::paths::parent_prefix;
-use super::types::{Entry, MIYIN_FORMAT_VERSION};
+use super::types::{Entry, RUSTSTAR_FORMAT_VERSION};
 
 /// 包里声明了什么（元数据阶段的结果）。
 ///
@@ -162,7 +162,7 @@ pub(super) fn read_declarations(
                     declared_mod = meta.modid().map(str::to_string);
                     declared_cover = clean(meta.cover_path().map(str::to_owned));
                     declared_overrides = meta
-                        .miyin
+                        .ruststar
                         .as_ref()
                         .map(|extensions| extensions.overrides.clone())
                         .unwrap_or_default();
@@ -172,8 +172,10 @@ pub(super) fn read_declarations(
                     declared_requires = meta.patch_requires();
                     declared_priority = meta.patch_priority();
                     declared_companion = meta.companion();
-                    let extension_format =
-                        meta.miyin.as_ref().and_then(|extensions| extensions.format);
+                    let extension_format = meta
+                        .ruststar
+                        .as_ref()
+                        .and_then(|extensions| extensions.format);
 
                     name = clean(meta.name);
                     author = clean(meta.author);
@@ -183,13 +185,13 @@ pub(super) fn read_declarations(
 
                     // 扩展格式版本比启动器新 -> 明确拒绝，而不是猜着解析
                     if let Some(format) = extension_format
-                        && format > MIYIN_FORMAT_VERSION
+                        && format > RUSTSTAR_FORMAT_VERSION
                     {
                         issues.push(
                         HealthIssue::broken(
                             "FORMAT_TOO_NEW",
                             format!(
-                                "该包使用了更新的扩展格式（v{format}），当前启动器只支持到 v{MIYIN_FORMAT_VERSION}"
+                                "该包使用了更新的扩展格式（v{format}），当前启动器只支持到 v{RUSTSTAR_FORMAT_VERSION}"
                             ),
                         )
                         .with_hint("请升级锈星启动器后再导入"),

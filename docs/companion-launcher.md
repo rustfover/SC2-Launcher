@@ -1,7 +1,7 @@
 # 战役自带控制面板（companion launcher）
 
 > 本文定义 **companion v1** 的包契约与启动器生命周期。包格式总览见 [package-format.md](package-format.md)，打包步骤见 [package-authoring.md](package-authoring.md)。
-> 当前版本：`miyin.companion.version = 1`；锈星扩展格式 `miyin.format = 3`。两者独立，companion 不提升 `miyin.format`。
+> 当前版本：`ruststar.companion.version = 1`；锈星扩展格式 `ruststar.format = 3`（旧包的 `miyin.*` 字段仍被识别）。两者独立，companion 不提升 `ruststar.format`。
 
 ## 1. 职责边界
 
@@ -11,13 +11,13 @@
 | 锈星 | 按 `content.root` 安装内容；校验清单；启动、取消、复用和结束面板进程 | 代替面板写游戏目录；解析面板业务接口 |
 | 面板 | 读取游戏状态、提供本地 HTTP 服务、按需启动游戏 | 写游戏目录、依赖锈星私有 IPC、自行安装内容 |
 
-没有 `miyin.companion` 的普通包照常导入和激活，只是没有控制面板入口。面板不可用不应阻止内容安装；**`content.root` 是安装事实，缺失、非法或越界会阻断安装**。
+没有 `ruststar.companion` 的普通包照常导入和激活，只是没有控制面板入口。面板不可用不应阻止内容安装；**`content.root` 是安装事实，缺失、非法或越界会阻断安装**。
 
 ## 2. 包结构
 
 ```text
 <版本目录>/
-├── metadata.json          # 标准元数据，含 miyin.companion 指针
+├── metadata.json          # 标准元数据，含 ruststar.companion 指针
 ├── package.json           # companion v1 清单
 ├── content/               # content.root 指向的游戏内容
 │   ├── Maps/
@@ -32,13 +32,13 @@
 └── docs/                  # 说明文件，不参与安装
 ```
 
-**版本目录**是 `metadata.json` 所在目录。从文件夹导入时，若选中的那层只有一个子目录，导入器剥掉该层（最多一层）。压缩包**不是无条件**剥一层：只有第一遍预检读不通（有阻断级问题）且顶层恰好只有一个目录时才兜底重读（`crates/ruststar-core/src/campaign/package/mod.rs:325`），正常包不会被重新解释。清单中的所有相对路径都相对**版本目录**，不相对 `package.json` 所在子目录，也不相对 `panel.cwd`。`metadata.json` 的 `miyin.main_map`、`miyin.cover`、`miyin.doc` 也按**导入后的版本目录**写：`content.root` 提升后，其中的地图直接写 `Maps/...`，不要加 `content/` 前缀。
+**版本目录**是 `metadata.json` 所在目录。从文件夹导入时，若选中的那层只有一个子目录，导入器剥掉该层（最多一层）。压缩包**不是无条件**剥一层：只有第一遍预检读不通（有阻断级问题）且顶层恰好只有一个目录时才兜底重读（`crates/ruststar-core/src/campaign/package/mod.rs:325`），正常包不会被重新解释。清单中的所有相对路径都相对**版本目录**，不相对 `package.json` 所在子目录，也不相对 `panel.cwd`。`metadata.json` 的 `ruststar.main_map`、`ruststar.cover`、`ruststar.doc` 也按**导入后的版本目录**写：`content.root` 提升后，其中的地图直接写 `Maps/...`，不要加 `content/` 前缀。
 
 ### 2.1 元数据指针
 
 ```json
 {
-  "miyin": {
+  "ruststar": {
     "format": 3,
     "companion": { "version": 1, "manifest": "package.json" }
   }
@@ -47,8 +47,8 @@
 
 | 字段 | 必填 | 含义 |
 | --- | --- | --- |
-| `miyin.companion.version` | 是 | 只支持 `1`。缺失或其它版本使面板不可用 |
-| `miyin.companion.manifest` | 否 | 清单相对版本目录的路径；缺省 `package.json` |
+| `ruststar.companion.version` | 是 | 只支持 `1`。缺失或其它版本使面板不可用 |
+| `ruststar.companion.manifest` | 否 | 清单相对版本目录的路径；缺省 `package.json` |
 
 `CompanionExtension` 序列化时带 `error: Option<String>`：静态预检发现面板不可用原因时写入，内容安装仍可继续。启动器发现 `error` 时拒绝启动面板。
 
@@ -185,10 +185,10 @@
 }
 ```
 
-**主按钮**由元数据的 `miyin.launch` 决定：
+**主按钮**由元数据的 `ruststar.launch` 决定：
 
 ```json
-"miyin": { "launch": "custom-launcher", "companion": { "version": 1, "manifest": "package.json" } }
+"ruststar": { "launch": "custom-launcher", "companion": { "version": 1, "manifest": "package.json" } }
 ```
 
 写了 `launch: "custom-launcher"`，自制战役页的「启动」按钮就打开这个 exe 式启动器（托管窗口），

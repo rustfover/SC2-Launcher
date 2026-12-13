@@ -209,21 +209,21 @@ mod tests {
     ///
     /// 打开方式（`F:\` 换成你机器上的另一个卷）：
     /// ```
-    /// $env:MIYIN_CROSS_VOLUME='F:\'; cargo test -p ruststar-core -- --ignored moves_across_volumes --nocapture
+    /// $env:RUSTSTAR_CROSS_VOLUME='F:\'; cargo test -p ruststar-core -- --ignored moves_across_volumes --nocapture
     /// ```
     ///
     /// 它先断言**裸 rename 确实失败** —— 不然这条测试根本没在验退路，等于白跑。
     #[test]
-    #[ignore = "需要第二个卷，用 MIYIN_CROSS_VOLUME=F:\\ 打开"]
+    #[ignore = "需要第二个卷，用 RUSTSTAR_CROSS_VOLUME=F:\\ 打开"]
     fn moves_across_volumes() {
-        let Ok(volume) = std::env::var("MIYIN_CROSS_VOLUME") else {
-            eprintln!("没设 MIYIN_CROSS_VOLUME，跳过");
+        let Ok(volume) = std::env::var("RUSTSTAR_CROSS_VOLUME") else {
+            eprintln!("没设 RUSTSTAR_CROSS_VOLUME，跳过");
             return;
         };
         let volume = std::path::PathBuf::from(volume);
         assert!(
             volume.is_dir(),
-            "MIYIN_CROSS_VOLUME 指向的目录不存在：{volume:?}"
+            "RUSTSTAR_CROSS_VOLUME 指向的目录不存在：{volume:?}"
         );
 
         // 源在**当前卷**（测试临时目录），目标在**另一个卷** —— 这就是用户的场景
@@ -236,7 +236,7 @@ mod tests {
         // 前提：裸 rename 必须失败，否则这条测试没在验退路
         assert!(
             std::fs::rename(&from, &to).is_err(),
-            "两个目录居然在同一个卷上，这条测试没意义 —— 换个 MIYIN_CROSS_VOLUME"
+            "两个目录居然在同一个卷上，这条测试没意义 —— 换个 RUSTSTAR_CROSS_VOLUME"
         );
 
         move_path(&from, &to).expect("跨卷移动应当成功");
