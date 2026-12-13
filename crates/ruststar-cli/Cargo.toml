@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 authors.workspace = true
+license.workspace = true
 description = "锈星启动器命令行工具：把战役包的预检结果以 JSON + 退出码暴露给其它工具与 agent"
 
 [[bin]]
