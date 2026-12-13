@@ -938,7 +938,7 @@ dependencies = [
 
 [[package]]
 name = "feiyu-launcher"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "filetime",
  "rfd",
@@ -3048,7 +3048,7 @@ dependencies = [
 
 [[package]]
 name = "ruststar-cli"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "ruststar-core",
  "serde",
@@ -3059,7 +3059,7 @@ dependencies = [
 
 [[package]]
 name = "ruststar-core"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "dirs 7.0.0",
  "encoding_rs",

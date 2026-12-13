@@ -1,22 +1,21 @@
 [
   {
-    "id": "maintenance-pause-2026-12",
-    "title": "【暂停维护公告】",
-    "titleColor": "#F06A70",
+    "id": "fork-continuation-2026-12",
+    "title": "锈星启动器 · 接续维护公告",
+    "titleColor": "#61BDFF",
     "frequency": "once",
     "minVersion": "1.0.1",
     "maxVersion": "1.0.1",
     "blocks": [
-      { "type": "paragraph", "spans": [{ "text": "回过头来看，这或许确实是一个失败的项目。大量AI生产的低质量代码、粗糙拙劣的美术设计，以及缺乏充分测试就匆忙上线的更新，让它在许多细节与兼容性上的表现都难以让人满意。" }] },
-      { "type": "paragraph", "spans": [{ "text": "出于各方面原因与现实考量，我决定自即日起，正式暂停对本启动器的更新与日常维护。" }] },
+      { "type": "paragraph", "spans": [{ "text": "感谢每一位使用本启动器的玩家。弥音启动器虽然停更了，但它积累的功能与经验没有被丢下——rustfover 已在原项目基础上接手，继续维护与迭代。" }] },
+      { "type": "paragraph", "spans": [{ "text": "接续版本更名为「锈星 RustStar」，对玩家显示为「肥鱼启动器」。原有数据与配置可直接沿用，正常升级即可，无需手动迁移。" }] },
       { "type": "paragraph", "spans": [
-        { "text": "本项目已在 " },
+        { "text": "项目在 " },
         { "text": "GitHub", "href": "https://github.com/rustfover/SC2-Launcher" },
-        { "text": " 上基于 MIT 协议完全开源。如果有需要，大家可以自由 Fork、修改并任意发布属于你们的改版，后续所有代码成果均归改版作者所有。" }
-      ] },
-      { "type": "paragraph", "spans": [{ "text": "不过，总会有更出色的软件诞生，也一定会涌现出更加专业、负责任的开发者，未来总是会越来越好的。" }] },
-      { "type": "paragraph", "spans": [{ "text": "人生有梦，各自精彩，诸位有缘再见。" }] },
-      { "type": "paragraph", "align": "end", "spans": [{ "text": "—— 唐天" }] }
+        { "text": " 上继续开源，遵循 MIT 协议。遇到问题或有改进建议，欢迎到仓库提交 Issue 反馈。" }]
+      },
+      { "type": "paragraph", "spans": [{ "text": "有缘相聚，就继续把这件事做好。" }] },
+      { "type": "paragraph", "align": "end", "spans": [{ "text": "—— rustfover" }] }
     ]
   }
 ]

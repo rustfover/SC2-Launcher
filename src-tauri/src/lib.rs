@@ -1106,12 +1106,17 @@ mod tests {
         let text = std::fs::read_to_string(manifest).unwrap();
         let value: serde_json::Value = serde_json::from_str(&text).unwrap();
         assert_eq!(value["identifier"], APP_IDENTIFIER);
-        // workspace 与 conf 的版本号必须一致（1.0.0 重新起算，见总计划 P3）
+        // workspace 与 conf 的版本号必须一致；以 tauri.conf.json 为参照互相比对，
+        // 避免 bump 版本时漏改硬编码断言
+        let conf_version = value["version"]
+            .as_str()
+            .expect("tauri.conf.json 缺少 version 字段");
         let workspace = Path::new(env!("CARGO_MANIFEST_DIR")).join("../Cargo.toml");
         let text = std::fs::read_to_string(workspace).unwrap();
+        let expected = format!("version = \"{conf_version}\"");
         assert!(
-            text.contains("version = \"1.0.0\""),
-            "workspace 版本与 tauri.conf.json 的 1.0.0 不一致"
+            text.contains(&expected),
+            "workspace Cargo.toml 版本与 tauri.conf.json 的 {conf_version} 不一致"
         );
         // 旧 identifier 只允许出现在迁移逻辑里（本文件外 0 残留由构建外 grep 断言兜底）
         assert_eq!(LEGACY_IDENTIFIER, "net.miyin.launcher");
