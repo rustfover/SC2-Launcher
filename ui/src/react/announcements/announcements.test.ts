@@ -24,9 +24,9 @@ function matches(minVersion: string | undefined, maxVersion: string | undefined,
 }
 
 describe("startup announcement eligibility", () => {
-  it("shows the shipped maintenance notice once and only in 1.0.1", async () => {
+  it("shows the shipped continuation notice once and only in 1.0.1", async () => {
     const config = parseStartupAnnouncements(shippedAnnouncements);
-    const id = "maintenance-pause-2026-12";
+    const id = "fork-continuation-2026-12";
     expect(shippedAnnouncements.find((notice) => notice.id === id)).toMatchObject({
       minVersion: "1.0.1",
       maxVersion: "1.0.1",
