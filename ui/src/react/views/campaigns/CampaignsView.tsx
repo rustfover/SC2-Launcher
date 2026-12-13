@@ -131,9 +131,9 @@ export function CampaignsView(host: CampaignsHost) {
                 <button
                   className="support-author"
                   type="button"
-                  title="在 GitHub 上为 NeoBot 加星标"
+                  title="在 GitHub 上为本启动器加星标"
                   onClick={() => {
-                    void api.openUrl("https://github.com/rustfover/NeoBot/").catch((error) => {
+                    void api.openUrl("https://github.com/rustfover/SC2-Launcher").catch((error) => {
                       host.notify("error", errorText(error));
                     });
                   }}
